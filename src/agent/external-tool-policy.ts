@@ -9,6 +9,7 @@ const READ_ONLY_TOOL_NAMES = new Set([
   'read_captions', 'read_project', 'read_transcript', 'find_transcript',
   'search_media', 'search_stock_media', 'search_fonts', 'analyze_music', 'inspect_music', 'music_edit_plan', 'music_image_plan',
   'read_agent_artifact', 'browse_local_media', 'read_local_text_file',
+  'list_google_drive_media',
 ]);
 
 const DRAFT_EDIT_TOOL_NAMES = new Set([
@@ -23,6 +24,7 @@ const DRAFT_EDIT_TOOL_NAMES = new Set([
   // Local-path media import lands assets in the session's pool; the file copy
   // itself is a library write, reviewed in offline-tool-authorization.ts.
   'import_asset', 'import_assets', 'import_folder',
+  'import_google_drive_media',
 ]);
 
 const SERVER_DIRECT_READ_TOOL_NAMES: Record<string, true> = {
@@ -45,6 +47,7 @@ const SERVER_DIRECT_READ_TOOL_NAMES: Record<string, true> = {
   // AGENT_IMPORT_ROOTS like the import tools below.
   browse_local_media: true,
   read_local_text_file: true,
+  list_google_drive_media: true,
 };
 
 const SERVER_DIRECT_EDIT_TOOL_NAMES: Record<string, true> = {
@@ -82,6 +85,7 @@ const SERVER_DIRECT_EDIT_TOOL_NAMES: Record<string, true> = {
   import_asset: true,
   import_assets: true,
   import_folder: true,
+  import_google_drive_media: true,
   // Draft export writes into the CapCut/JianYing store through capcut-cli; it
   // touches no project state, so no draft commit is involved.
   export_jianying_draft: true,

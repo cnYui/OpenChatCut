@@ -89,6 +89,12 @@ export function ExportFooter({ tab, outputName, videoSummary, disabled, workflow
       {cancellable && (
         <button type="button" className="cc-export-cancel" onClick={cancelExport}>{t('取消')}</button>
       )}
+      {tab === 'video' && (workflow.maitianDraft
+        ? <a className="cc-export-maitian" href={workflow.maitianDraft} target="_blank" rel="noopener">{t('打开麦田发布草稿')}</a>
+        : <button type="button" className="cc-export-maitian" onClick={() => void run(true)} disabled={disabled}
+            title={t('导出 MP4，并在麦田建立四个平台的发布草稿')}>
+            {t('一键送入麦田发布')}<small>{t('抖音 / 小红书 / B站 / 视频号')}</small>
+          </button>)}
       {tab !== 'jianying' && (
         <button type="button" className="cc-export-cta" onClick={() => void run()} disabled={disabled}>
           {!busy && <Icon name={progress?.phase === 'completed' ? 'check' : 'download'} size={17} />}

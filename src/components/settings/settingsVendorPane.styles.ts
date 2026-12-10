@@ -10,7 +10,7 @@ export const pane: CSSProperties = {
 };
 export const fieldCardBox: CSSProperties = {
   background: theme.bg, border: `0.5px solid ${theme.border}`,
-  borderRadius: 4, padding: '11px 13px',
+  borderRadius: 'var(--cc-radius-field)', padding: '11px 13px',
 };
 export const pageNote: CSSProperties = { fontSize: 10.5, color: theme.textDim };
 export const fieldHead: CSSProperties = {
@@ -19,7 +19,7 @@ export const fieldHead: CSSProperties = {
 };
 export const input: CSSProperties = {
   font: 'inherit', fontSize: 12.5, background: theme.panelAlt, color: theme.text,
-  border: `0.5px solid ${theme.border}`, borderRadius: 6,
+  border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-field)',
   padding: '6px 9px', width: '100%', outline: 'none',
 };
 export const select: CSSProperties = {
@@ -27,7 +27,7 @@ export const select: CSSProperties = {
 };
 export const sourceTag: CSSProperties = {
   fontSize: 10, color: theme.textDim, border: `0.5px solid ${theme.border}`,
-  borderRadius: 4, padding: '0 5px',
+  borderRadius: 'var(--cc-radius-field)', padding: '0 5px',
 };
 export const clearBtn: CSSProperties = {
   font: 'inherit', fontSize: 10.5, background: 'none', border: 'none',
@@ -35,7 +35,7 @@ export const clearBtn: CSSProperties = {
 };
 export const browseBtn: CSSProperties = {
   font: 'inherit', fontSize: 11.5, color: theme.text, background: theme.panelAlt,
-  border: `0.5px solid ${theme.border}`, borderRadius: 6, padding: '6px 11px',
+  border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-field)', padding: '6px 11px',
   cursor: 'pointer', flex: '0 0 auto', whiteSpace: 'nowrap',
 };
 export const fieldHint: CSSProperties = { fontSize: 10.5, color: theme.textDim };
@@ -44,7 +44,7 @@ export const testRow: CSSProperties = {
 };
 export const testBtn: CSSProperties = {
   font: 'inherit', fontSize: 11.5, background: 'transparent', color: theme.text,
-  border: `0.5px solid ${theme.border}`, borderRadius: 4,
+  border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-button)',
   padding: '4px 11px', flex: '0 0 auto',
 };
 export const testMsg: CSSProperties = {

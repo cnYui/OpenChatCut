@@ -312,7 +312,7 @@ export function ChatComposer(props: ChatComposerProps) {
         height: shellH, minHeight: COMPOSER_H_MIN, maxHeight: COMPOSER_H_MAX,
         width: '100%', minWidth: 0, maxWidth: '100%', overflow: 'visible',
         boxSizing: 'border-box', background: theme.panelAlt,
-    border: `0.5px solid ${theme.borderLight}`, borderRadius: 4,
+    border: `0.5px solid ${theme.borderLight}`, borderRadius: 'var(--cc-radius-field)',
         padding: '10px 6px 5px',
         boxShadow: editorDragOver ? `inset 0 0 0 1px ${theme.accent}` : undefined,
         transition: 'box-shadow 120ms ease',

@@ -107,6 +107,7 @@ function validDestination(value: unknown): value is ServerExportRecoveryDestinat
       && typeof destination.handle.name === 'string';
   }
   if (destination.type === 'downloads') return true;
+  if (destination.type === 'maitian') return typeof destination.uploadId === 'string' && /^[a-f0-9-]{36}$/.test(destination.uploadId);
   if (destination.type === 'desktop-directory') {
     return typeof destination.grantId === 'string';
   }

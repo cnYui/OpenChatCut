@@ -1,17 +1,21 @@
-import { useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { EditorCommands } from '../../editor/store';
 import { timelineItemAssetId } from '../../editor/mediaAssetUsage';
-import { trackKind, type TimelineItem, type TimelineState, type TrackId } from '../../editor/types';
+import { timelineTrackIds, trackKind, type TimelineItem, type TimelineState, type TrackId } from '../../editor/types';
 import { exportClipMov, bakeClipToVideo } from '../../media/clipExport';
 import { importMedia } from '../../media/upload';
 import { kindOf } from '../../media/mediaProbe';
 import { mediaAssetRelinkPatch } from '../../media/mediaAssetRelink';
+import { canDropMediaAsset, type CachedDriveMediaDrag } from '../../media/drag';
+import { driveMediaAsset, importDriveMediaInEditor } from '../../media/driveMediaApi';
+import { showAppToast } from '../../ui/appToast';
 import type { LibraryDragPayload } from '../../library/drag';
 import { t as translate } from '../../i18n/locale';
 import { applyLibraryToClip as applyToClip, applyLibraryToTrack as applyToTrack } from './libraryDropActions';
 
 interface UseTimelineMediaActionsOptions {
   state: TimelineState;
+  timelineId?: string;
   commands: EditorCommands;
   liveStateRef: MutableRefObject<TimelineState>;
   onDropExternalFiles?: (files: File[], trackId: TrackId, startFrame: number) => void;
@@ -21,6 +25,7 @@ interface UseTimelineMediaActionsOptions {
 
 export function useTimelineMediaActions({
   state,
+  timelineId,
   commands,
   liveStateRef,
   onDropExternalFiles,
@@ -33,6 +38,42 @@ export function useTimelineMediaActions({
   const trackInsertTargetRef = useRef<{ trackId: TrackId; frame: number } | null>(null);
   const [clipJob, setClipJob] = useState<{ msg: string; error?: boolean } | null>(null);
   const [libDropTarget, setLibDropTarget] = useState<string | null>(null);
+  const cachedDriveImports = useRef(new Map<string, AbortController>());
+  useEffect(() => {
+    const pending = cachedDriveImports.current;
+    return () => {
+      pending.forEach(controller => controller.abort());
+      pending.clear();
+    };
+  }, [timelineId]);
+
+  const dropCachedDriveMedia = async (payload: CachedDriveMediaDrag, trackId: TrackId, startFrame: number) => {
+    const pending = cachedDriveImports.current;
+    const key = JSON.stringify([payload.fileId, payload.version]);
+    if (pending.has(key)) return;
+    const controller = new AbortController();
+    pending.set(key, controller);
+    showAppToast(t('正在导入素材池…'));
+    try {
+      const result = await importDriveMediaInEditor({ ...payload, cachedOnly: true }, { signal: controller.signal });
+      const imported = await driveMediaAsset(result, liveStateRef.current.fps);
+      if (controller.signal.aborted || !imported) return;
+      const live = liveStateRef.current;
+      const existing = live.assets?.find(asset => asset.googleDrive?.fileId === payload.fileId && asset.googleDrive.version === payload.version);
+      const asset = existing ?? imported;
+      if (!timelineTrackIds(live).includes(trackId) || live.tracks?.[trackId]?.locked || !canDropMediaAsset(asset, trackKind(live, trackId))) {
+        showAppToast(t('无法将素材放入目标轨道'), { error: true });
+        return;
+      }
+      if (!existing) commands.addAsset(asset, live.fps);
+      commands.addMediaItem(asset, { track: trackId, startFrame, ripple: placeMode === 'insert', overwrite: placeMode === 'overwrite' });
+      showAppToast(t('已添加到时间线'));
+    } catch (error) {
+      if (!controller.signal.aborted) showAppToast(error instanceof Error ? error.message : t('Drive 素材导入失败'), { error: true });
+    } finally {
+      if (pending.get(key) === controller) pending.delete(key);
+    }
+  };
 
   const beginRelink = (item: TimelineItem) => {
     relinkItemRef.current = item;
@@ -140,5 +181,6 @@ export function useTimelineMediaActions({
     convertToVideo,
     applyLibraryToClip,
     applyLibraryToTrack,
+    dropCachedDriveMedia,
   };
 }

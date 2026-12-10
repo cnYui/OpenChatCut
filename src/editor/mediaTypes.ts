@@ -1,4 +1,5 @@
 import type { TranscriptCarrier } from '../transcript/types.js';
+import type { DriveMediaSource } from '../../shared/drive-media.js';
 
 /** An imported media file in the project's media pool. */
 export type MediaAssetKind = 'video' | 'image' | 'audio' | 'motion-graphic' | 'gif' | 'svg' | 'document' | 'file';
@@ -33,8 +34,9 @@ export interface MediaAsset extends TranscriptCarrier {
   name: string;
   /** Immutable filename captured from the source before internal UUID renaming. */
   readonly sourceFilename?: string;
-  /** Desktop-only absolute source path used for NLE relinking; absent on web/mobile/generated media. */
+  /** Absolute local source path when the desktop or Drive ingest created one. */
   readonly originalFilePath?: string;
+  readonly googleDrive?: DriveMediaSource;
   kind: MediaAssetKind;
   src: string; // same-origin path under /media/uploads
   durationInFrames: number;

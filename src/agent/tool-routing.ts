@@ -111,6 +111,7 @@ const ROUTING_GROUPS: readonly RoutingGroup[] = [
       'search_stock_media', 'edit_asset', 'import_media', 'finalize_uploaded_asset',
       'request_asset_download', 'probe_media',
       'browse_local_media', 'import_asset', 'import_assets', 'import_folder',
+      'list_google_drive_media', 'import_google_drive_media',
     ],
   },
   {
@@ -119,6 +120,10 @@ const ROUTING_GROUPS: readonly RoutingGroup[] = [
       '发布', '发到', '上传到',
     ],
     tools: ['publish_to_social', 'track_social_publish', 'submit_render_job', 'track_export'],
+  },
+  {
+    requestKeywords: ['production task', 'maitian', '制作任务', '交片', '麦田', '排期', '审片'],
+    tools: ['list_production_tasks', 'create_production_task', 'update_production_task', 'ask_followup_questions'],
   },
   {
     requestKeywords: ['export', 'render', 'xml', 'prores', 'premiere', 'resolve', '导出', '渲染', '成片'],

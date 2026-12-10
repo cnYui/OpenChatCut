@@ -28,7 +28,7 @@ export function filterMediaAssets(options: MediaFilterOptions) {
   const importOrder = new Map(assets.map((asset, index) => [asset.id, index]));
   const semanticOrder = semanticAssetOrder(semanticResults);
   const visible = assets
-    .filter((asset) => !query || asset.name.toLowerCase().includes(query))
+    .filter((asset) => !query || asset.name.toLowerCase().includes(query) || asset.sourceFilename?.toLowerCase().includes(query))
     .filter((asset) => semanticResults ? semanticOrder.has(asset.id) : (query || asset.folderId === currentFolderId))
     .filter((asset) => type === 'all' || asset.kind === type)
     .filter((asset) => !favoritesOnly || asset.favorite)

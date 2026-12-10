@@ -274,7 +274,7 @@ function useFieldContext(
   };
 }
 
-export function SettingsDialog({ onClose, initialVendor }: { onClose: () => void; initialVendor?: string }) {
+export function SettingsDialog({ onClose, initialVendor, projectId }: { onClose: () => void; initialVendor?: string; projectId?: string }) {
   const t = useT();
   const updateState = useSyncExternalStore(
     subscribeUpstreamUpdate,
@@ -349,7 +349,7 @@ export function SettingsDialog({ onClose, initialVendor }: { onClose: () => void
             claudeCodeStatus={claudeCodeStatus}
             activeGroup={group.key} onSelect={selectGroup} />
           <VendorList group={group} activeVendor={page.key} onSelectVendor={selectVendor} ctx={ctx} />
-          <VendorPane page={page} hint={group.hint} ctx={ctx} />
+          <VendorPane page={page} hint={group.hint} ctx={ctx} projectId={projectId} />
         </div>
         <FooterBar reveal={reveal} onReveal={setReveal} message={message}
           dirty={dirty} saving={saving} onClose={requestClose} onSave={() => { void save(); }} />

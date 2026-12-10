@@ -114,7 +114,8 @@ export interface ExportWorkflowModel {
   selectedJobId: string | null;
   cancelJob: (jobId: string) => void;
   viewJob: (jobId: string | null) => void;
-  run: () => Promise<void>;
+  run: (sendToMaitian?: boolean) => Promise<void>;
+  maitianDraft: string | null;
   toggleAutoQa: (enabled: boolean) => void;
 }
 

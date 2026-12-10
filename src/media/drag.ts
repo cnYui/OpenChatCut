@@ -2,8 +2,10 @@ import type { DragEvent } from 'react';
 import type { MediaAsset, TrackKind } from '../editor/types';
 import { isTimelineMediaAssetKind } from '../editor/mediaTypes';
 import { setEditorDrag } from '../editor/editorDrag';
+import type { DriveMediaEntry } from '../../shared/drive-media';
 
 const MEDIA_DRAG_MIME = 'application/x-openchatcut-media-asset';
+const CACHED_DRIVE_DRAG_MIME = 'application/x-openchatcut-drive-cache';
 const MEDIA_DRAG_KIND_MIME: Record<'video' | 'audio', string> = {
   video: 'application/x-openchatcut-media-video',
   audio: 'application/x-openchatcut-media-audio',
@@ -43,6 +45,30 @@ export function setMediaAssetDrag(
 export function hasCompatibleMediaDrag(event: DragEvent, trackKind: TrackKind): boolean {
   if (trackKind !== 'video' && trackKind !== 'audio') return false;
   return Array.from(event.dataTransfer.types ?? []).includes(MEDIA_DRAG_KIND_MIME[trackKind]);
+}
+
+export interface CachedDriveMediaDrag {
+  fileId: string;
+  version: string;
+}
+
+export function setCachedDriveMediaDrag(event: DragEvent, file: DriveMediaEntry): void {
+  if (!file.cachedPath || file.kind === 'folder') return;
+  const kind = file.kind === 'audio' ? 'audio' : 'video';
+  event.dataTransfer.setData(CACHED_DRIVE_DRAG_MIME, JSON.stringify({ fileId: file.id, version: file.version }));
+  event.dataTransfer.setData(MEDIA_DRAG_KIND_MIME[kind], '1');
+  event.dataTransfer.effectAllowed = 'copyMove';
+}
+
+export function parseCachedDriveMediaDrag(event: DragEvent): CachedDriveMediaDrag | null {
+  const raw = event.dataTransfer.getData(CACHED_DRIVE_DRAG_MIME);
+  if (!raw || raw.length > 1024) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<CachedDriveMediaDrag> | null;
+    if (!value || typeof value.fileId !== 'string' || !/^[A-Za-z0-9_-]{1,180}$/.test(value.fileId)
+        || typeof value.version !== 'string' || !value.version) return null;
+    return { fileId: value.fileId, version: value.version };
+  } catch { return null; }
 }
 
 export function parseMediaAssetDrag(event: DragEvent): string | null {

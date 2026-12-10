@@ -119,6 +119,10 @@ const XAI_OAUTH_PAGE: SettingsVendorPage = {
   }],
 };
 
+const ANTIGRAVITY_PAGE: SettingsVendorPage = {
+  key: 'llm/antigravity', vendor: 'gemini', title: 'Google · Antigravity CLI', kind: 'settings', fields: [],
+};
+
 // Sponsored placement: OFox sits 4th in Agent 大脑 (Anthropic, OpenAI,
 // OpenAI · Codex, OFox), independent of its position in LLM_PROVIDER_PRESETS.
 const OFOX_PRESET = LLM_PROVIDER_PRESETS.find((preset) => preset.id === 'ofox');
@@ -127,6 +131,7 @@ const AGENT_VENDOR_PAGES: readonly SettingsVendorPage[] = LLM_PROVIDER_PRESETS.f
   if (preset.id === 'ofox') return [];
   const page = llmPage(preset);
   if (preset.id === 'anthropic') return [page, CLAUDE_CODE_PAGE];
+  if (preset.id === 'gemini') return [page, ANTIGRAVITY_PAGE];
   if (preset.id !== 'openai') return [page];
   return OFOX_PRESET
     ? [page, CODEX_PAGE, llmPage(OFOX_PRESET), COPILOT_PAGE]

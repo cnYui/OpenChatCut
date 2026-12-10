@@ -331,9 +331,9 @@ export function useTimelineController({
     relinkInputRef, trackInsertInputRef, clipJob, setClipJob,
     libDropTarget, setLibDropTarget, beginRelink, relinkFile,
     beginTrackInsert, insertTrackFiles, exportMg, convertToVideo,
-    applyLibraryToClip, applyLibraryToTrack,
+    applyLibraryToClip, applyLibraryToTrack, dropCachedDriveMedia,
   } = useTimelineMediaActions({
-    state, commands, liveStateRef, onDropExternalFiles, placeMode, t,
+    state, timelineId, commands, liveStateRef, onDropExternalFiles, placeMode, t,
   });
 
   const seekPointerFrame = (frame: number) => {
@@ -479,7 +479,7 @@ export function useTimelineController({
     frameFromClientX, trackFromClientY, copyCaptionSelections, pasteCaptionClipboard,
     pointer, drag, marquee, pickDrag, startPick, onPointerMove, onPointerUp, onPointerCancel,
     activeSelectionMovePreview, libDropTarget, setLibDropTarget,
-    applyLibraryToClip, applyLibraryToTrack, seekTo,
+    applyLibraryToClip, applyLibraryToTrack, dropCachedDriveMedia, seekTo,
     clearHoverPreview, updateHoverPreview, startSeekGesture, updateSeekGesture, finishSeekGesture,
     markers, zoneIn, zoneOut, editing, editMarker, setEditMarker, pinnedItemIds,
   };

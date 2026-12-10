@@ -91,6 +91,13 @@ export async function executeOfflineTool(
     ]);
     return browseLocalMediaResult(name, args, { browseLocalMedia });
   }
+  if (name === 'list_google_drive_media' || name === 'import_google_drive_media') {
+    const [{ executeDriveMediaTool }, { listDriveMedia, importDriveMedia }] = await Promise.all([
+      import('../../src/agent/tools/drive-media-tools.js'),
+      import('../google-drive-media.js'),
+    ]);
+    return executeDriveMediaTool(name, args, ctx, { list: listDriveMedia, import: importDriveMedia });
+  }
   if (name === 'read_local_text_file') {
     // The desktop IPC path may read any local file (the user picked it). An
     // external MCP agent has no such grant, so it needs the explicit allowlist;

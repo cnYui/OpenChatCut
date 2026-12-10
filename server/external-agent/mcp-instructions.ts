@@ -16,5 +16,6 @@ export function mcpServerInstructions(
     'Manual approval and visual/canvas inspection, generation, upload, network, preset, render, and export tools require opening the returned editorUrl.',
     'Offline review atomically commits the complete draft. A browser takeover or stored-project change makes the session stale with no partial edit.',
     'If the original MCP owner disconnects, call list_edit_sessions and recover_edit_session. Terminal stale, cancelled, or failed sessions cannot be reused; start a new edit session.',
+    'For a Maitian production task, ask for the editing brief, exact date and time in Beijing, assignee, status, and whether there is a Drive link, local media, or no material. Wait for the user to provide missing details. Use list_production_tasks before an update to obtain the current revision. Mark a task published after the user or platform confirms posting.',
   ].join(' ');
 }

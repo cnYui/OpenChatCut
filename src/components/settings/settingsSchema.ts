@@ -296,6 +296,12 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
               secret('R2_SECRET_ACCESS_KEY', 'Secret Access Key'),
               secret('R2_BUCKET', 'Bucket 名'),
             ] },
+          { key: 'storage/google-drive', vendor: 'gemini', title: 'Google Drive', fields: [
+            text('GOOGLE_DRIVE_CLIENT_ID', '桌面应用 OAuth 客户端 ID', '…apps.googleusercontent.com'),
+            secret('GOOGLE_DRIVE_CLIENT_SECRET', '桌面应用 OAuth 客户端密钥'),
+            text('GOOGLE_DRIVE_MEDIA_FOLDER', '素材文件夹链接', 'https://drive.google.com/drive/folders/…'),
+            text('AGENT_IMPORT_ROOTS', '允许 AI 读取的本机素材目录（可选）', '多个绝对目录用逗号分隔', '已导入当前工程的素材也可按素材 ID 交给 AI 上传。'),
+          ] },
         ] },
     ],
   },
@@ -320,6 +326,9 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
       },
       { key: 'publish', title: '发布到社交平台', hint: 'publish_to_social · 把导出的成片发布到 TikTok、Instagram、YouTube 等平台。',
         vendors: [
+          { key: 'publish/maitian', vendor: 'localdisk', title: '麦田',
+            note: '同一台电脑运行麦田。接入令牌与麦田的 web.openChatCutToken 一致。',
+            fields: [text('MAITIAN_PORT', '本机麦田端口', '8787'), secret('MAITIAN_OPENCHATCUT_TOKEN', '接入令牌')] },
           { key: 'publish/upload-post', vendor: 'uploadpost', title: 'Upload-Post',
             note: '一个 Key 发布到 TikTok、Instagram、YouTube、LinkedIn、Facebook、X、Threads、Pinterest、Bluesky。'
               + '先在 Upload-Post 创建一个 Profile 并连接各平台账号，再把 Profile 名称填在下面。'

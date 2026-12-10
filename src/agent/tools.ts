@@ -50,6 +50,8 @@ import { RUN_CODE_TOOL_NAMES, RUN_CODE_TOOL_SCHEMAS } from './tools/schemas/run-
 import { PROBE_TOOL_NAMES, PROBE_TOOL_SCHEMAS } from './tools/schemas/probe-tools';
 import { MULTICAM_TOOL_NAMES, MULTICAM_TOOL_SCHEMAS } from './tools/schemas/multicam-tools';
 import { LOCAL_TEXT_TOOL_NAMES, LOCAL_TEXT_TOOL_SCHEMAS } from './tools/schemas/local-text-tools';
+import { DRIVE_MEDIA_SCHEMAS, DRIVE_MEDIA_TOOL_NAMES } from './tools/drive-media-tools';
+import { PRODUCTION_TASK_NAMES, PRODUCTION_TASK_SCHEMAS } from '../../shared/production-task-tools';
 import { UNDO_TOOL_NAMES, UNDO_TOOL_SCHEMAS } from './tools/schemas/undo-tools';
 import { VERSION_TOOL_NAMES, VERSION_TOOL_SCHEMAS } from './tools/schemas/version-tools';
 import { LAYOUT_TOOL_NAMES, LAYOUT_TOOL_SCHEMAS } from './tools/schemas/layout-tools';
@@ -188,6 +190,8 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
   // Cached Beat This + CLAP inspection, deterministic rhythm edit planning, and one-batch video splitting.
   ...MUSIC_INTELLIGENCE_TOOL_SCHEMAS,
   ...AGENT_PATH_IMPORT_SCHEMAS,
+  ...DRIVE_MEDIA_SCHEMAS,
+  ...PRODUCTION_TASK_SCHEMAS,
   ...LOCAL_TEXT_TOOL_SCHEMAS,
   ...TIMELINE_IMPORT_TOOL_SCHEMAS,
   // Optional advisory review of multi-scene plans; it has no runtime enforcement role.
@@ -285,6 +289,8 @@ const EXECUTOR_GROUPS: ReadonlyArray<readonly [ReadonlySet<string>, ToolExecutor
   [AGENT_PATH_IMPORT_TOOL_NAMES, async () => (
     await import('./tools/agent-path-import-tools')
   ).execAgentPathImportTool],
+  [DRIVE_MEDIA_TOOL_NAMES, async () => (await import('./tools/drive-media-tools')).execEditorDriveMediaTool],
+  [PRODUCTION_TASK_NAMES, async () => (await import('./tools/production-task-tools')).execProductionTaskTool],
   [LOCAL_TEXT_TOOL_NAMES, async () => (await import('./tools/local-text-tools')).execLocalTextTool],
   [TIMELINE_IMPORT_TOOL_NAMES, async () => (
     await import('./tools/timeline-import-tools')

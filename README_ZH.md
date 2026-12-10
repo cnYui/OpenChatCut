@@ -264,6 +264,18 @@ OpenChatCut 是 **开源 ChatCut 替代方案**：把 **对话式 Agent** 和 **
 5. 完成字幕、音频、特效和色彩处理。
 6. 导出视频、音频、字幕、FCPXML 或完整工程。
 
+### Google Drive 素材
+
+在公司 Google Cloud 项目启用 Drive API，并创建「桌面应用」OAuth 客户端。在 OpenChatCut 的「设置 → 默认工程位置 → Google Drive」保存客户端 ID、客户端密钥和公司素材文件夹链接，再打开 Google 授权页。连接使用 Drive 只读授权，浏览范围为所配置文件夹及其子目录。
+
+在工程左侧打开「素材位置」。本机页列出当前工程的素材、文件路径和剪辑副本。Google Drive 页可浏览云端文件夹并把所选素材下载到本机、导入当前工程。下载和导入不会修改 Drive 上的源文件。
+
+OpenChatCut 自带的 MCP 可用 `list_google_drive_media` 查找文件，再在目标工程的编辑会话内用 `import_google_drive_media` 下载并导入。沿用正常的工程会话审阅流程即可。
+
+### 麦田制作任务
+
+用 `create_production_task` 建单时，提供制作要求、交片日期和北京时间、负责人、状态，以及素材情况。可附上现有 Drive 链接，也可授权 OpenChatCut 上传指定文件。上传来自已授权的本机目录，或通过 `target_project` 绑定后选择当前工程的素材 ID。在设置页点「授权上传素材」后，OpenChatCut 会把文件放到公司 Drive 下的任务文件夹，并把链接写回日历。`list_production_tasks` 返回最新任务版本，`update_production_task` 用它来回写进度、完成状态或发布链接。
+
 ---
 
 ## 快速开始

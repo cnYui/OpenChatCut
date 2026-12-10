@@ -1,6 +1,11 @@
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { LIST_PRODUCTION_TASKS, PRODUCTION_TASK_SCHEMAS } from '../../shared/production-task-tools.ts';
 
 export const MCP_CONTROL_TOOLS: Tool[] = [
+  ...PRODUCTION_TASK_SCHEMAS.map((schema): Tool => ({
+    name: schema.name, description: schema.description, inputSchema: schema.input_schema as Tool['inputSchema'],
+    annotations: { readOnlyHint: schema.name === LIST_PRODUCTION_TASKS, destructiveHint: false, idempotentHint: schema.name === LIST_PRODUCTION_TASKS, openWorldHint: true },
+  })),
   {
     name: 'openchatcut_status',
     description: 'Show connected OpenChatCut editors, this transport session binding, and capability status.',
