@@ -59,6 +59,9 @@ import { getKey } from "../keystore.ts";
 import { installSystemProxy } from '../net.ts';
 import { requestShapeGatePlugin } from './request-shape-gate';
 import { systemFontsPlugin } from './system-fonts.ts';
+import { maitianPlugin } from './maitian.ts';
+import { antigravityAgentPlugin } from './antigravity-agent.ts';
+import { driveMediaPlugin } from './drive-media.ts';
 
 export function serverPlugins(options: { projectStoreHttp?: boolean } = {}): Plugin[] {
   installSystemProxy();
@@ -71,6 +74,7 @@ export function serverPlugins(options: { projectStoreHttp?: boolean } = {}): Plu
     xaiOauthPlugin(),
     agentRunsPlugin(),
     localMediaPlugin(),
+    driveMediaPlugin(),
     skillFilesPlugin(),
     skillInstallPlugin(),
     skillExecPlugin(),
@@ -85,10 +89,12 @@ export function serverPlugins(options: { projectStoreHttp?: boolean } = {}): Plu
     codexAgentPlugin(),
     copilotAgentPlugin(),
     claudeCodeAgentPlugin(),
+    antigravityAgentPlugin(),
     settingsPlugin(),
     exportStagePlugin(),
     exportPlugin(),
     exportDestinationPlugin(),
+    maitianPlugin(),
     uploadPostPlugin(),
     exportMediaSourcesPlugin(),
     exportQaPlugin(),

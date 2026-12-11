@@ -86,8 +86,8 @@ function serveOrtWasmLoader(): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const profile = runtimeProfile();
-  // The first isolated start may bootstrap from checkout env. Once profile settings
-  // exist, only the wrapper-merged process env is authoritative for that profile.
+  // The first isolated start may bootstrap from checkout env. Subsequent starts
+  // use the wrapper environment and the profile's own settings file.
   const env = profile.mode === 'isolated-dev' && existsSync(profile.keystorePath)
     ? Object.fromEntries(
       Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined),
@@ -98,12 +98,10 @@ export default defineConfig(({ mode }) => {
   if (profile.mode !== 'isolated-dev' && existsSync('.env.local')) {
     applyAuthoritativeLocalProvider(env, readFileSync('.env.local', 'utf8'));
   }
-  // OPENCHATCUT_SETTINGS_FILE (e.g. a Docker data volume) moves where the settings
-  // UI persists keys. Values saved there win, like the isolated profile's settings.env.
-  if (profile.mode !== 'isolated-dev'
-    && profile.keystorePath !== resolve(process.cwd(), '.env.local')
+  // Re-read saved settings on Vite restarts inside the same wrapper process.
+  if (profile.keystorePath !== resolve(process.cwd(), '.env.local')
     && existsSync(profile.keystorePath)) {
-    Object.assign(env, parseEnvText(readFileSync(profile.keystorePath, 'utf8')));
+    Object.assign(env, parseEnvText(readFileSync(profile.keystorePath, 'utf8'), profile.mode === 'isolated-dev'));
   }
   if (profile.mode === 'isolated-dev') {
     process.stdout.write(`[OpenChatCut] isolated profile ${profile.id} · ${profile.rootDir}\n`);

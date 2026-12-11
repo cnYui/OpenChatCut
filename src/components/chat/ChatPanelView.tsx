@@ -269,7 +269,7 @@ function ExpandedPanel({ controller }: { controller: ChatPanelController }) {
           event.currentTarget.focus({ preventScroll: true });
         }
       }}
-      style={{ gridColumn: 1, gridRow: '2 / 5', display: 'flex', flexDirection: 'column', borderRight: `0.5px solid ${theme.border}`, background: theme.panel, minHeight: 0, minWidth: 0 }}>
+      style={{ gridColumn: 1, gridRow: '2 / 5', display: 'flex', flexDirection: 'column', borderRight: `0.5px solid ${theme.border}`, background: 'var(--cc-glass-card, var(--cc-panel))', minHeight: 0, minWidth: 0 }}>
       <ChatHeader controller={controller} />
       <CapabilityBanner controller={controller} />
       <MessageWorkspace controller={controller} />

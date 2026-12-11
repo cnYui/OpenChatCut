@@ -1,10 +1,6 @@
 import { FAL_MODELS } from '../../../shared/fal-models';
-// Set the information architecture of the panel (first-level classification → second-level capability group → third-level provider page → fields) and pure display logic.
-// Three columns: Left tree = Category → Capability; Middle column = Vendor list under this capability; Right column = Configuration page of the selected vendor.
-// Agent LLM saves independent API URLs, API Keys and models for each vendor; the capability to generate classes can be additionally provided
-// Default provider route. Layout/interaction is in SettingsDialog.tsx, vendor icons are in vendorIcons.tsx.
-// Security invariant: the secret field only has a Boolean status, and the value will never be backfilled; the model/routing field is a non-secret configuration,
-// The current value is echoed through the models channel of GET /api/keys (server-side NON_SECRET_NAMES whitelist).
+// Settings hierarchy: category → capability → provider page → fields.
+// GET /api/keys exposes secret presence and allowlisted non-secret values only.
 import { t } from '../../i18n/locale';
 import {
   isLocalLlmProvider,
@@ -38,6 +34,7 @@ import {
 import { AGENT_VENDOR_PAGES_WITH_VISION, PROXY_PAGE } from './settingsAgentProviders';
 import { SOUND_SETTINGS_GROUP } from './settingsSchemaSound';
 import { WEB_SEARCH_VENDORS } from './settingsSchemaWeb';
+import { GOOGLE_DRIVE_PAGE, MAITIAN_PAGE } from './settingsWorkspaceVendors';
 
 export type {
   FieldKind,
@@ -296,6 +293,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
               secret('R2_SECRET_ACCESS_KEY', 'Secret Access Key'),
               secret('R2_BUCKET', 'Bucket 名'),
             ] },
+          GOOGLE_DRIVE_PAGE,
         ] },
     ],
   },
@@ -320,6 +318,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
       },
       { key: 'publish', title: '发布到社交平台', hint: 'publish_to_social · 把导出的成片发布到 TikTok、Instagram、YouTube 等平台。',
         vendors: [
+          MAITIAN_PAGE,
           { key: 'publish/upload-post', vendor: 'uploadpost', title: 'Upload-Post',
             note: '一个 Key 发布到 TikTok、Instagram、YouTube、LinkedIn、Facebook、X、Threads、Pinterest、Bluesky。'
               + '先在 Upload-Post 创建一个 Profile 并连接各平台账号，再把 Profile 名称填在下面。'

@@ -3,7 +3,7 @@
 // textMuted/panel ≥ 4.5, onAccent/accent ≥ 4.5 (WCAG AA).
 // `npx tsx src/skins.verify.ts`
 import assert from 'node:assert/strict';
-import { DEFAULT_SKIN, SKINS, buildSkinsCss } from './skins';
+import { DEFAULT_SKIN, SKINS, applySkin, buildSkinsCss, initSkins } from './skins';
 
 function luminance(hex: string): number {
   const f = (c: number): number => {
@@ -35,6 +35,8 @@ function mixHex(foreground: string, background: string, foregroundWeight: number
 assert.ok(SKINS.length >= 2, '至少默认 + 1 套');
 assert.equal(new Set(SKINS.map((s) => s.id)).size, SKINS.length, '皮肤 id 唯一');
 assert.ok(SKINS.some((s) => s.id === DEFAULT_SKIN), '默认皮肤必须在注册表里');
+assert.equal(DEFAULT_SKIN, 'maitian', '公司版首次打开使用麦田白昼');
+assert.ok(SKINS.some((s) => s.id === 'graphite'), '石墨仍可选');
 for (const s of SKINS) {
   assert.ok(/^[a-z]+$/.test(s.id), `${s.id}: id 小写字母`);
   assert.ok(s.nameZh.trim().length > 0, `${s.id}: 有中文名`);
@@ -73,5 +75,27 @@ for (const s of SKINS) {
 assert.ok(css.includes('--cc-on-accent:'), 'on-accent 变量输出');
 assert.ok(css.includes('--cc-shadow-rgb:'), 'shadow-rgb 变量输出');
 assert.ok(css.includes('body { background: var(--cc-bg)'), 'body 跟随皮肤');
+
+const storage = new Map<string, string>();
+const dataset: { ccSkin?: string } = {};
+const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+Object.defineProperties(globalThis, {
+  localStorage: { configurable: true, value: { getItem: (key: string) => storage.get(key), setItem: (key: string, value: string) => storage.set(key, value) } },
+  document: { configurable: true, value: { getElementById: () => ({}), documentElement: { dataset } } },
+});
+try {
+  initSkins();
+  assert.equal(dataset.ccSkin, 'maitian', '首次打开应用玻璃卡片所依赖的皮肤属性');
+  assert.equal(storage.size, 0, '默认主题不冒充用户选择');
+  applySkin('graphite');
+  initSkins();
+  assert.equal(dataset.ccSkin, 'graphite', '重新打开时优先使用已选主题');
+} finally {
+  if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+  else Reflect.deleteProperty(globalThis, 'localStorage');
+  if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
+  else Reflect.deleteProperty(globalThis, 'document');
+}
 
 process.stdout.write(`skins.verify: ok (${SKINS.length} skins, 对比度门全过)\n`);

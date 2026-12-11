@@ -26,6 +26,7 @@ export interface BrowserExportFileHandle {
 
 export type ExportDestination =
   | { readonly type: 'downloads'; readonly label: string }
+  | { readonly type: 'maitian'; readonly label: string; readonly uploadId: string }
   | { readonly type: 'browser-directory'; readonly label: string; readonly handle: BrowserExportDirectoryHandle }
   | { readonly type: 'browser-file'; readonly label: string; readonly handle: BrowserExportFileHandle }
   | { readonly type: 'desktop-directory'; readonly label: string; readonly grantId: string }
@@ -150,6 +151,10 @@ export function checkedDestination(value: unknown): ExportDestination {
   if (typeof value !== 'object' || value === null) throw new ExportDestinationError('导出目录无效');
   const destination = value as Partial<ExportDestination>;
   if (destination.type === 'downloads' && validDestinationLabel(destination.label)) {
+    return value as ExportDestination;
+  }
+  if (destination.type === 'maitian' && validDestinationLabel(destination.label)
+    && typeof destination.uploadId === 'string' && /^[a-f0-9-]{36}$/.test(destination.uploadId)) {
     return value as ExportDestination;
   }
   if (destination.type === 'browser-directory' && validDestinationLabel(destination.label)

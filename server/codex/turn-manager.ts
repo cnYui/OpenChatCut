@@ -19,6 +19,7 @@ const CLEANUP_TIMEOUT_MS = 3_000;
 const ERROR_SUMMARY_LIMIT = 500;
 
 type StreamSink = (event: CodexTurnStreamEvent) => void;
+export type CodexImageSink = (image: { threadId: string; savedPath: string }) => void;
 
 interface PendingToolCall {
   readonly request: CodexServerRequest;
@@ -34,6 +35,7 @@ interface TurnSession {
   readonly completion: Promise<void>;
   readonly finish: (event: Extract<CodexTurnStreamEvent, { type: 'done' | 'error' }>) => boolean;
   readonly pendingTools: Map<string, PendingToolCall>;
+  readonly onImage?: CodexImageSink;
   threadId: string | null;
   turnId: string | null;
   clientAlive: boolean;
@@ -153,7 +155,7 @@ function dynamicTools(tools: readonly CodexAgentToolSpec[]): unknown[] {
   }));
 }
 
-function baseInstructions(request: CodexTurnRequest): string {
+function baseInstructions(request: CodexTurnRequest, nativeImages: boolean): string {
   const mode = request.askOnly
     ? [
         'Answer the user without changing the project.',
@@ -168,23 +170,25 @@ function baseInstructions(request: CodexTurnRequest): string {
     'OpenChatCut runtime rules:',
     `The requested project id is ${JSON.stringify(request.projectId)}. Do not switch to another project.`,
     mode,
+    nativeImages && 'When the user explicitly asks to generate an image, use Codex’s built-in image_gen tool when available. It uses the current Codex login, with no separate image provider key. OpenChatCut imports the generated image into the current project at the end of the turn. Avoid returning private filesystem paths.',
     'Shell, direct filesystem edits, web search, image-view, and multi-agent tools are disabled.',
   ].filter(Boolean).join('\n\n');
 }
 
-function threadStartParams(request: CodexTurnRequest): Record<string, unknown> {
+function threadStartParams(request: CodexTurnRequest, nativeImages: boolean): Record<string, unknown> {
   return {
     ...(request.model?.trim() ? { model: request.model.trim() } : {}),
     cwd: null,
     approvalPolicy: 'never',
     sandbox: 'read-only',
     ephemeral: true,
-    baseInstructions: baseInstructions(request),
+    baseInstructions: baseInstructions(request, nativeImages),
     dynamicTools: dynamicTools(request.tools),
     config: {
       features: {
         ...Object.fromEntries(CODEX_DISABLED_FEATURES.map((feature) => [feature, false])),
         code_mode_host: true,
+        image_generation: nativeImages,
       },
       tools: { view_image: false },
       web_search: 'disabled',
@@ -201,7 +205,7 @@ function turnStartParams(threadId: string, request: CodexTurnRequest): Record<st
   };
 }
 
-function createSession(request: CodexTurnRequest, client: CodexAppServerClient, emit: StreamSink): TurnSession {
+function createSession(request: CodexTurnRequest, client: CodexAppServerClient, emit: StreamSink, onImage?: CodexImageSink): TurnSession {
   const { promise: completion, resolve: resolveCompletion } = Promise.withResolvers<void>();
   let session: TurnSession;
   session = {
@@ -211,6 +215,7 @@ function createSession(request: CodexTurnRequest, client: CodexAppServerClient, 
     emit,
     completion,
     pendingTools: new Map<string, PendingToolCall>(),
+    onImage: request.askOnly ? undefined : onImage,
     threadId: null,
     turnId: null,
     clientAlive: true,
@@ -239,9 +244,10 @@ export class CodexTurnManager {
     request: CodexTurnRequest,
     emit: StreamSink,
     signal: AbortSignal,
+    onImage?: CodexImageSink,
   ): Promise<void> {
     if (this.sessions.has(request.requestId)) throw new Error('requestId is already active');
-    const session = createSession(request, client, emit);
+    const session = createSession(request, client, emit, onImage);
     this.sessions.set(request.requestId, session);
     const subscriptions = this.subscribe(session);
     const onAbort = () => session.finish({ type: 'error', message: 'Codex turn cancelled.' });
@@ -291,7 +297,7 @@ export class CodexTurnManager {
   private async startTurn(session: TurnSession, request: CodexTurnRequest, signal: AbortSignal): Promise<void> {
     const threadResponse = object(await session.client.request(
       'thread/start',
-      threadStartParams(request),
+      threadStartParams(request, Boolean(session.onImage)),
       { timeoutMs: THREAD_START_TIMEOUT_MS, restartOnTimeout: true, signal },
     ));
     session.threadId = identifier(object(threadResponse?.thread)?.id);
@@ -312,6 +318,12 @@ export class CodexTurnManager {
     const turnId = identifier(params.turnId) ?? identifier(turn?.id);
     if (turnId && !session.turnId) session.turnId = turnId;
     if (turnId && session.turnId !== turnId) return;
+    if (notification.method === 'item/completed' && session.onImage && session.threadId && turnId) {
+      const image = object(params.item);
+      if (image?.type === 'imageGeneration' && image.status === 'completed' && typeof image.savedPath === 'string') {
+        session.onImage({ threadId: session.threadId, savedPath: image.savedPath });
+      }
+    }
     if (notification.method === 'item/agentMessage/delta' && typeof params.delta === 'string') {
       session.emit({ type: 'text-delta', delta: params.delta });
       return;

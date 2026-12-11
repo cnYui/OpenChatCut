@@ -37,8 +37,17 @@ async function ensureBrowserWritePermission(
   throw new ExportDestinationError('没有所选导出目录的写入权限，请重新选择目录');
 }
 
+export async function checkMaitianDestination(): Promise<string> {
+  const response = await fetch('/api/maitian/status', { method: 'HEAD' });
+  if (response.status === 503 || response.status === 401) throw new ExportDestinationError('请在设置 → 发布到社交平台 → 麦田检查接入令牌');
+  const origin = response.headers.get('x-maitian-origin');
+  if (response.status !== 204 || !origin || !/^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin)) throw new ExportDestinationError('无法连接麦田，请检查本地服务和端口');
+  return origin;
+}
+
 export async function ensureExportDestinationWritable(destination: ExportDestination): Promise<void> {
   const target = checkedDestination(destination);
+  if (target.type === 'maitian') await checkMaitianDestination();
   if (target.type === 'browser-directory' || target.type === 'browser-file') {
     await ensureBrowserWritePermission(target.handle);
   }
@@ -266,6 +275,21 @@ function destinationWriteFailure(error: unknown, targetPath: string): ExportFail
   }));
 }
 
+async function sendToMaitian(destination: Extract<ExportDestination, { type: 'maitian' }>, filename: string, input: Blob | string, signal?: AbortSignal): Promise<void> {
+  const query = new URLSearchParams({ id: destination.uploadId, name: filename.replace(/\.mp4$/i, '') });
+  if (typeof input === 'string') {
+    const source = new URL(input, window.location.href);
+    if (source.origin !== window.location.origin || !source.pathname.startsWith('/media/uploads/')) throw new ExportDestinationError('找不到导出的 MP4 成片');
+    query.set('source', source.pathname);
+  }
+  const response = await fetch(`/api/maitian/draft?${query}`, {
+    method: 'PUT', signal, headers: { 'Content-Type': 'video/mp4' },
+    ...(typeof input !== 'string' && { body: input }),
+  });
+  const payload = await response.json().catch(() => null) as { id?: string; error?: string } | null;
+  if (!response.ok || payload?.id !== `occ-${destination.uploadId}`) throw new ExportDestinationError(payload?.error || '麦田未确认接收成片');
+}
+
 export async function writeBlobToDestination(
   destination: ExportDestination,
   filename: string,
@@ -281,6 +305,7 @@ export async function writeBlobToDestination(
     signal?.throwIfAborted();
     if (!(blob instanceof Blob)) throw new ExportDestinationError('导出文件内容无效');
     if (blob.size === 0) throw new ExportDestinationError('导出文件为空');
+    if (target.type === 'maitian') return await sendToMaitian(target, outputFilename, blob, signal);
     if (target.type === 'downloads') {
       signal?.throwIfAborted();
       downloadBlob(blob, outputFilename);
@@ -308,6 +333,14 @@ export async function writeUrlToDestination(
   const safeName = checkedFilename(filename);
   const outputFilename = exportDestinationFilename(target, safeName);
   const targetPath = exportDestinationTargetPath(target, outputFilename);
+  if (target.type === 'maitian') {
+    try { await sendToMaitian(target, outputFilename, sourceUrl, signal); }
+    catch (error) {
+      signal?.throwIfAborted();
+      throw destinationWriteFailure(error, targetPath);
+    }
+    return;
+  }
   let safeSource: string;
   try {
     safeSource = safeSourceUrl(sourceUrl);

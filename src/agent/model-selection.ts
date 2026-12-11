@@ -365,6 +365,10 @@ export function getActiveAgentModelChoice(): AgentModelChoice | undefined {
   return snapshot.choices.find((choice) => choice.id === snapshot.activeId);
 }
 
+export function hasActiveCodexImageGeneration(): boolean {
+  return codexStatus?.account?.type === 'chatgpt' && getActiveAgentModelChoice()?.backend === 'codex';
+}
+
 export function selectAgentModel(id: string): void {
   const choice = snapshot.choices.find((candidate) => candidate.id === id);
   if (!choice) return;

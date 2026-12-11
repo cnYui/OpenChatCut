@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { theme } from '../../theme';
 import { t, useT } from '../../i18n/locale';
 import { storageErrorMessage } from './storageErrorMessage';
@@ -23,17 +23,7 @@ import type { ClaudeCodeAgentStatus } from '../../../shared/claude-code-agent';
 import { useCopilotSettings } from './useCopilotSettings';
 import { stageFieldValue } from './codexReasoning';
 import { SettingsVersionControl } from './SettingsVersionControl';
-import {
-  CURRENT_APP_VERSION,
-  formatDisplayVersion,
-  getUpstreamUpdateState,
-  hasDesktopUpdateSupport,
-  subscribeUpstreamUpdate,
-} from '../../ui/upstreamUpdate';
-import {
-  resolveUpstreamUpdateAction,
-  runUpstreamUpdateCommand,
-} from '../../ui/upstreamUpdateAction';
+import { CURRENT_APP_VERSION, formatDisplayVersion } from '../../ui/upstreamUpdate';
 import {
   SETTINGS_CATEGORIES, buildPatch, categoryGroupStats, findGroup, groupConfigured,
   modelValue, omitKey, savedMessage, vendorConfigured,
@@ -274,13 +264,8 @@ function useFieldContext(
   };
 }
 
-export function SettingsDialog({ onClose, initialVendor }: { onClose: () => void; initialVendor?: string }) {
+export function SettingsDialog({ onClose, initialVendor, projectId }: { onClose: () => void; initialVendor?: string; projectId?: string }) {
   const t = useT();
-  const updateState = useSyncExternalStore(
-    subscribeUpstreamUpdate,
-    getUpstreamUpdateState,
-    getUpstreamUpdateState,
-  );
   const { status, setStatus, loadError } = useKeyStatus();
   const [values, setValues] = useState<Values>({});
   const { group, page, selectGroup, selectVendor, openPage } = useTreeSelection(initialVendor);
@@ -315,8 +300,6 @@ export function SettingsDialog({ onClose, initialVendor }: { onClose: () => void
   const { requestClose, warn } = useCloseGuard(dirty, onClose);
   useEscape(requestClose);
 
-  const updateAction = resolveUpstreamUpdateAction(updateState, hasDesktopUpdateSupport());
-
   const codexStatus = ctx.codex.status;
   const copilotStatus = ctx.copilot.status;
   const claudeCodeStatus = ctx.claudeCode.status;
@@ -328,19 +311,14 @@ export function SettingsDialog({ onClose, initialVendor }: { onClose: () => void
 
   return (
     <div style={overlay} onMouseDown={requestClose}>
-      <div style={panel} onMouseDown={(e) => e.stopPropagation()}>
+      <div className="cc-settings-panel" style={panel} onMouseDown={(e) => e.stopPropagation()}>
         <header style={head}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ color: theme.accent, display: 'inline-flex' }}><Icon name="sliders" size={15} /></span>
             <b style={{ fontSize: 14 }}>{t('设置 · API 密钥')}</b>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <SettingsVersionControl
-              versionLabel={t('当前版本号：{version}', { version: formatDisplayVersion(CURRENT_APP_VERSION) })}
-              actionLabel={updateAction.label}
-              disabled={updateAction.disabled}
-              onAction={() => { runUpstreamUpdateCommand(updateAction.command); }}
-            />
+            <SettingsVersionControl versionLabel={t('当前版本号：{version}', { version: formatDisplayVersion(CURRENT_APP_VERSION) })} />
             <button type="button" onClick={requestClose} title={t('关闭')} style={iconBtn}><Icon name="x" size={15} /></button>
           </div>
         </header>
@@ -349,7 +327,7 @@ export function SettingsDialog({ onClose, initialVendor }: { onClose: () => void
             claudeCodeStatus={claudeCodeStatus}
             activeGroup={group.key} onSelect={selectGroup} />
           <VendorList group={group} activeVendor={page.key} onSelectVendor={selectVendor} ctx={ctx} />
-          <VendorPane page={page} hint={group.hint} ctx={ctx} />
+          <VendorPane page={page} hint={group.hint} ctx={ctx} projectId={projectId} />
         </div>
         <FooterBar reveal={reveal} onReveal={setReveal} message={message}
           dirty={dirty} saving={saving} onClose={requestClose} onSave={() => { void save(); }} />

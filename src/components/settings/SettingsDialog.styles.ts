@@ -8,7 +8,7 @@ const VENDOR_COL_WIDTH = 185;
 export function navRowStyle(active: boolean, hovered: boolean): CSSProperties {
   return {
     font: 'inherit', fontSize: 12, display: 'flex', alignItems: 'center', gap: 7,
-    width: '100%', padding: '6px 9px', borderRadius: 6, cursor: 'pointer', textAlign: 'left',
+    width: '100%', padding: '6px 9px', borderRadius: 'var(--cc-radius-field)', cursor: 'pointer', textAlign: 'left',
     border: 'none', borderLeft: `2px solid ${active ? theme.accent : 'transparent'}`,
     background: active || hovered ? theme.panelAlt : 'transparent',
     color: active ? theme.text : theme.textDim,
@@ -28,8 +28,8 @@ export const overlay: CSSProperties = {
 };
 export const panel: CSSProperties = {
   width: 'min(940px, 100%)', height: 'min(640px, 86vh)', display: 'flex', flexDirection: 'column',
-  background: theme.panel, color: theme.text, border: `0.5px solid ${theme.border}`, borderRadius: 6,
-  boxShadow: `0 24px 64px ${themeAlpha.shadow(0.5)}`, overflow: 'hidden',
+  background: 'var(--cc-glass-card, var(--cc-panel))', color: theme.text, border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-panel)',
+  boxShadow: `var(--cc-dialog-shadow, 0 24px 64px ${themeAlpha.shadow(0.5)})`, overflow: 'hidden',
 };
 export const head: CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -46,7 +46,7 @@ export const treeScroll: CSSProperties = {
 };
 export const catRow: CSSProperties = {
   font: 'inherit', fontSize: 12.5, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6,
-  width: '100%', padding: '7px 9px 7px 7px', borderRadius: 6, cursor: 'pointer',
+  width: '100%', padding: '7px 9px 7px 7px', borderRadius: 'var(--cc-radius-field)', cursor: 'pointer',
   border: 'none', background: 'transparent', color: theme.text,
 };
 export const chevronBox: CSSProperties = {
@@ -84,15 +84,15 @@ export const licenseLink: CSSProperties = {
 };
 export const iconBtn: CSSProperties = {
   background: 'none', border: 'none', color: theme.textDim,
-  cursor: 'pointer', padding: 4, borderRadius: 5, display: 'inline-flex',
+  cursor: 'pointer', padding: 4, borderRadius: 'var(--cc-radius-small)', display: 'inline-flex',
 };
 export const btnGhost: CSSProperties = {
   font: 'inherit', fontSize: 12.5, background: 'transparent', color: theme.text,
-  border: `0.5px solid ${theme.border}`, borderRadius: 4, padding: '6px 13px', cursor: 'pointer',
+  border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-button)', padding: '6px 13px', cursor: 'pointer',
 };
 export const btnPrimary: CSSProperties = {
   font: 'inherit', fontSize: 12.5, fontWeight: 600, background: theme.accent,
-  color: theme.onAccent, border: 'none', borderRadius: 4, padding: '6px 16px',
+  color: theme.onAccent, border: 'none', borderRadius: 'var(--cc-radius-button)', padding: '6px 16px',
 };
 export const code: CSSProperties = {
   fontFamily: 'ui-monospace, monospace', fontSize: 10,

@@ -34,7 +34,9 @@ function headerValue(req: IncomingMessage, name: string): string {
  * toggle's value is always the one that was live when the turn began.
  */
 export function builtinApprovalMode(req: IncomingMessage): ExternalApprovalMode | null {
-  if (headerValue(req, BUILTIN_CLIENT_HEADER) !== BUILTIN_CLIENT) return null;
+  const client = headerValue(req, BUILTIN_CLIENT_HEADER);
+  if (client === 'antigravity-builtin') return 'manual';
+  if (client !== BUILTIN_CLIENT) return null;
   const mode = headerValue(req, BUILTIN_APPROVAL_MODE_HEADER);
   return mode === 'auto' || mode === 'manual' ? mode : null;
 }

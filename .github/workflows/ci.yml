@@ -53,6 +53,9 @@ jobs:
           fi
       - run: npm run lint
       - run: npm test
+        env:
+          # The bundled Linux tools crash on the MPEG-TS fixture.
+          NORMALIZE_MEDIA_TEST_BIN_DIR: /usr/bin
       - run: npm run verify:agent-skill
       - run: npm run build
 

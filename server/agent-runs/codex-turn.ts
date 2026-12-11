@@ -1,5 +1,6 @@
 import type { ModelMessage } from 'ai';
-import { codexTurnManager } from '../codex/turn-manager';
+import { codexTurnManager, type CodexImageSink } from '../codex/turn-manager';
+import { stageCodexImage } from '../codex/generated-image';
 import { runServerCodexTurn } from '../plugins/codex-agent';
 import type { CodexTurnRequest, CodexTurnStreamEvent } from '../../shared/codex-agent';
 import {
@@ -137,6 +138,7 @@ export interface ServerCodexTurnDeps {
     request: CodexTurnRequest,
     emit: (event: CodexTurnStreamEvent) => void,
     signal: AbortSignal,
+    onImage?: CodexImageSink,
   ) => Promise<void>;
 }
 
@@ -162,6 +164,10 @@ export async function executeServerCodexTurn(
   const schemas = input.activation.current.allSchemas();
   const tools = codexToolSpecs(schemas);
   const resume = input.recovery ? input.resumeFrom : undefined;
+  // Replaying an interrupted turn cannot prove whether the native service already generated an image.
+  const canGenerateImages = !input.askOnly && !resume && schemas.some((schema) => schema.name === 'finalize_uploaded_asset');
+  const images = new Map<string, Parameters<CodexImageSink>[0]>();
+  const rememberImage: CodexImageSink = (image) => { images.set(image.savedPath, image); };
   if (resume?.toolNames && JSON.stringify([...resume.toolNames].sort()) !== JSON.stringify(tools.map((tool) => tool.name).sort())) {
     throw new RunRecoveryFault('outcome-unknown', 'Codex tool catalog changed since the interrupted request.');
   }
@@ -254,8 +260,6 @@ export async function executeServerCodexTurn(
           stop(input.recovery
             ? new RunRecoveryFault('outcome-unknown', 'Codex finished with an unconfirmed browser operation.')
             : new Error('Codex finished before its browser tool settled.'));
-        } else {
-          dispatch.close();
         }
         break;
       default:
@@ -280,8 +284,21 @@ export async function executeServerCodexTurn(
           model: input.model,
           ...(input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
           tools,
-        }, emit, controller.signal);
+        }, emit, controller.signal, canGenerateImages ? rememberImage : undefined);
         await Promise.all(toolTasks);
+        if (!open || !done) return;
+        for (const image of images.values()) {
+          controller.signal.throwIfAborted();
+          const staged = await stageCodexImage(image, input.projectId).catch(() => {
+            throw new Error('Codex generated an image, but OpenChatCut could not store it.');
+          });
+          await dispatch.executeTool({
+            callId: `codex-image-${staged.assetId}`, name: 'finalize_uploaded_asset', args: staged.args,
+          });
+          const link = `\n\n[Codex 图片 / Codex image](${staged.path})`;
+          text += link;
+          pending = flushTextEvents(input.run, pending + link, false);
+        }
       }),
     ]);
   } catch (error) {

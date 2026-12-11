@@ -66,7 +66,7 @@ function PreviewSourceToggle() {
       title={title}
       aria-label={title}
       style={{
-        fontSize: 11, lineHeight: 1, padding: '3px 8px', borderRadius: 5, cursor: 'pointer',
+        fontSize: 11, lineHeight: 1, padding: '3px 8px', borderRadius: 'var(--cc-radius-small)', cursor: 'pointer',
         border: `0.5px solid ${theme.border}`,
         background: mode === 'original' ? theme.panelAlt : 'transparent',
         color: mode === 'auto' ? theme.textDim : theme.text,
@@ -283,7 +283,7 @@ export const PreviewPanel = memo(function PreviewPanel({
     dropCaptionStyle(payload, clientX, clientY);
   }));
   return (
-    <section style={{ display: 'flex', flex: 1, flexDirection: 'column', background: theme.panel, minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
+    <section style={{ display: 'flex', flex: 1, flexDirection: 'column', background: 'var(--cc-preview-panel-surface, var(--cc-panel))', minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
       <div className="cc-preview-header" style={{ height: 30, padding: '0 12px', display: 'flex', alignItems: 'center', borderBottom: `0.5px solid ${theme.border}`, flexShrink: 0 }}>
         <span style={{ fontSize: 12, color: theme.text }}>{t('预览')}</span>
         {pickMode && (
@@ -309,7 +309,7 @@ export const PreviewPanel = memo(function PreviewPanel({
             <button type="button" onClick={() => setShowSafe((v) => !v)} aria-pressed={showSafe}
               title={t('切换标题/动作安全区参考框（竖屏成片构图辅助）')}
               style={{
-                fontSize: 11, lineHeight: 1, padding: '3px 8px', borderRadius: 5, cursor: 'pointer',
+                fontSize: 11, lineHeight: 1, padding: '3px 8px', borderRadius: 'var(--cc-radius-small)', cursor: 'pointer',
                 border: `0.5px solid ${theme.border}`, background: showSafe ? theme.panelAlt : 'transparent',
                 color: showSafe ? theme.text : theme.textDim,
               }}>
@@ -320,7 +320,7 @@ export const PreviewPanel = memo(function PreviewPanel({
             <button type="button" onClick={onToggleInspector} aria-pressed={inspectorOpen}
               title={inspectorOpen ? t('收起属性') : t('展开属性')}
               style={{
-                fontSize: 11, lineHeight: 1, padding: '3px 8px', borderRadius: 5, cursor: 'pointer',
+                fontSize: 11, lineHeight: 1, padding: '3px 8px', borderRadius: 'var(--cc-radius-small)', cursor: 'pointer',
                 border: `0.5px solid ${theme.border}`, background: inspectorOpen ? theme.panelAlt : 'transparent',
                 color: inspectorOpen ? theme.text : theme.textDim,
               }}>
@@ -401,7 +401,7 @@ export const PreviewPanel = memo(function PreviewPanel({
             {offlineNames.length > 0 && (
               <div role="status" style={{
                 position: 'absolute', top: 8, left: 8, right: 8, zIndex: 12,
-                padding: '6px 10px', borderRadius: 6, background: themeAlpha.shadow(0.88),
+                padding: '6px 10px', borderRadius: 'var(--cc-radius-small)', background: themeAlpha.shadow(0.88),
                 border: `1px solid ${theme.accent}`, color: theme.text, fontSize: 11,
               }}>
                 {t('离线素材：{list}', { list: offlineNames.join('、') })}
@@ -410,7 +410,7 @@ export const PreviewPanel = memo(function PreviewPanel({
             {(pendingProxies > 0 || failedProxies.length > 0) && (
               <div role="status" style={{
                 position: 'absolute', bottom: 8, left: 8, zIndex: 12,
-                maxWidth: 'calc(100% - 16px)', padding: '5px 8px', borderRadius: 5,
+                maxWidth: 'calc(100% - 16px)', padding: '5px 8px', borderRadius: 'var(--cc-radius-small)',
                 background: themeAlpha.shadow(0.84), color: failedProxies.length ? theme.accent : theme.textMuted,
                 fontSize: 10,
               }}>
@@ -422,7 +422,7 @@ export const PreviewPanel = memo(function PreviewPanel({
             {visibleShaderFallback && (
               <div role="status" aria-live="polite" style={{
                 position: 'absolute', bottom: 8, right: 8, zIndex: 12,
-                maxWidth: 'calc(100% - 16px)', padding: '5px 8px', borderRadius: 4,
+                maxWidth: 'calc(100% - 16px)', padding: '5px 8px', borderRadius: 'var(--cc-radius-small)',
                 border: `0.5px solid ${theme.accent}`, background: themeAlpha.shadow(0.88),
                 color: theme.text, fontSize: 10,
               }}>

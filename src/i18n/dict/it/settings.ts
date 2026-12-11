@@ -1,4 +1,5 @@
 import { itSettingsStorage } from './settingsStorage';
+import { itSettingsWorkspace } from './settingsWorkspace';
 
 const overrides: Record<string, string> = {
   '选择 Fal.ai 作为默认厂商，然后选择模型。聊天中指定的模型优先于此默认值。': 'Seleziona Fal.ai come fornitore predefinito, quindi scegli un modello. Un modello richiesto esplicitamente in chat ha la precedenza su questa impostazione.',
@@ -320,6 +321,7 @@ const overrides: Record<string, string> = {
   '如 Inter / 得意黑': 'es. Inter / Smiley Sans',
   '从清单选择字体': 'Scegli un font dall’elenco',
   '皮肤': 'Tema',
+  '麦田白昼': 'Maitian (chiaro)',
 
   '本地模型按需安装，索引、转写和分析都在本机完成。': 'I modelli locali si installano su richiesta; indicizzazione, trascrizione e analisi restano su questo PC.',
   '转写语言': 'Lingua trascrizione',
@@ -481,6 +483,7 @@ const overrides: Record<string, string> = {
   '该模型将于 {date} 停用': 'Questo modello verrà disattivato il {date}',
   '建议改用 {model}': 'Usa {model} invece',
   ...itSettingsStorage,
+  ...itSettingsWorkspace,
 };
 
 export default overrides;

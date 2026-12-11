@@ -2,7 +2,7 @@
 // Blade/pen/reference picking dispatched by editMode), audio waveform, effect marker, pen transparency keyframe
 // Overlay, library asset drag and drop (fx/lut/zoom/transition drop clip, sound/template drop track), transition seam mark.
 // The pointer machine (drag/penDrag, etc.) is provided by useTimelinePointer and is passed in through the pointer prop.
-import { type Dispatch, type RefObject, type SetStateAction, useMemo } from 'react';
+import { type Dispatch, type DragEvent, type RefObject, type SetStateAction, useMemo } from 'react';
 import { theme, themeAlpha } from '../../theme';
 import { Icon } from '../icons';
 import {
@@ -26,7 +26,7 @@ import {
 } from './timelineUtil';
 import { ClipMediaLayers } from './ClipMediaLayers';
 import { isPreviewable } from '../../media/clipPreview';
-import { canDropMediaAsset, hasCompatibleMediaDrag, parseMediaAssetDrag } from '../../media/drag';
+import { canDropMediaAsset, hasCompatibleMediaDrag, parseCachedDriveMediaDrag, parseMediaAssetDrag, type CachedDriveMediaDrag } from '../../media/drag';
 import type { useTimelinePointer } from './useTimelinePointer';
 import { topClipOverlapSpans } from './trackOverlap';
 import {
@@ -128,13 +128,14 @@ interface TrackLaneProps {
   onTrackContextMenu: (menu: { trackId: TrackId; x: number; y: number; frame: number }) => void;
   scrollRef: RefObject<HTMLDivElement | null>;
   onDropExternalFiles?: (files: File[], trackId: TrackId, startFrame: number) => void;
+  onDropCachedDriveMedia: (payload: CachedDriveMediaDrag, trackId: TrackId, startFrame: number) => void;
 }
 
 export function TrackLane({
   trackId, state, commands, pointer, editMode, pickMode, locked, hidden, muted, px, rowHeight,
   visibleWindow, pinnedItemIds, selectionMovePreview, indexes, libDropTarget, setLibDropTarget,
   applyLibraryToClip, applyLibraryToTrack, rippleOnDrop, overwriteOnDrop,
-  frameFromClientX, onContextMenu, onTransitionContextMenu, onTrackContextMenu, scrollRef, onDropExternalFiles,
+  frameFromClientX, onContextMenu, onTransitionContextMenu, onTrackContextMenu, scrollRef, onDropExternalFiles, onDropCachedDriveMedia,
 }: TrackLaneProps) {
   const t = useT();
   const { drag, penDrag, setPenDrag, startDrag, startPick, startMarquee } = pointer;
@@ -163,6 +164,14 @@ export function TrackLane({
       || !!intersectFrameRange(transitionStart, transition.durationInFrames, visibleWindow);
   }), [indexes, previewPinnedItemIds, transitions, visibleWindow]);
   const laneKind = trackKind(state, trackId);
+  const allowDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (locked || (!hasLibraryDrag(event)
+      && !hasCompatibleMediaDrag(event, laneKind)
+      && !hasExternalFiles(event.dataTransfer))) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    setLibDropTarget(`track:${trackId}`);
+  };
   const dragOffsetY = drag?.mode === 'move'
     && trackKind(state, drag.targetTrack) === trackKind(state, drag.baseTrack)
     && !state.tracks?.[drag.targetTrack]?.locked
@@ -192,14 +201,8 @@ export function TrackLane({
         e.stopPropagation();
         onTrackContextMenu({ trackId, x: e.clientX, y: e.clientY, frame: frameFromClientX(e.clientX) });
       }}
-      onDragOver={(e) => {
-        if (locked || (!hasLibraryDrag(e)
-          && !hasCompatibleMediaDrag(e, laneKind)
-          && !hasExternalFiles(e.dataTransfer))) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'copy';
-        setLibDropTarget(`track:${trackId}`);
-      }}
+      onDragEnter={allowDrop}
+      onDragOver={allowDrop}
       onDragLeave={() => setLibDropTarget((t) => (t === `track:${trackId}` ? null : t))}
       onDrop={(e) => {
         const files = droppedFiles(e.dataTransfer);
@@ -225,6 +228,15 @@ export function TrackLane({
               overwrite: overwriteOnDrop,
             });
           }
+          return;
+        }
+        const cachedDriveMedia = parseCachedDriveMediaDrag(e);
+        if (cachedDriveMedia) {
+          setLibDropTarget(null);
+          if (locked || !hasCompatibleMediaDrag(e, laneKind)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          onDropCachedDriveMedia(cachedDriveMedia, trackId, frameFromClientX(e.clientX));
           return;
         }
         const payload = parseLibraryDrag(e);

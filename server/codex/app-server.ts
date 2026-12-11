@@ -8,8 +8,9 @@ import { codexCommand } from './command.ts';
 
 const INITIALIZE_TIMEOUT_MS = 10_000;
 const MAX_REQUEST_TIMEOUT_MS = 60_000;
-const MAX_PROTOCOL_LINE_BYTES = 8 * 1024 * 1024;
-const CODEX_HOME = join(homedir(), '.openchatcut', 'codex');
+// The app-server includes base64 image data in imageGeneration notifications.
+const MAX_PROTOCOL_LINE_BYTES = 24 * 1024 * 1024;
+export const CODEX_HOME = join(homedir(), '.openchatcut', 'codex');
 /** System Codex home that OpenChatCut's isolated CODEX_HOME inherits credentials from. */
 const SYSTEM_CODEX_HOME = join(homedir(), '.codex');
 export const CODEX_DISABLED_FEATURES = [
@@ -22,7 +23,6 @@ export const CODEX_DISABLED_FEATURES = [
   'computer_use',
   'enable_mcp_apps',
   'hooks',
-  'image_generation',
   'in_app_browser',
   'memories',
   'multi_agent',

@@ -23,7 +23,7 @@ import {
   MINIMUM_CODEX_VERSION,
   type CodexInstallation,
 } from '../codex/installation.ts';
-import { codexTurnManager } from '../codex/turn-manager.ts';
+import { codexTurnManager, type CodexImageSink } from '../codex/turn-manager.ts';
 
 const JSON_BODY_LIMIT = 4 * 1024 * 1024;
 const TOOL_RESULT_BODY_LIMIT = 32 * 1024 * 1024;
@@ -466,8 +466,9 @@ export async function runServerCodexTurn(
   request: CodexTurnRequest,
   emit: (event: CodexTurnStreamEvent) => void,
   signal: AbortSignal,
+  onImage?: CodexImageSink,
 ): Promise<void> {
   if (codexTurnManager.hasRequest(request.requestId)) throw new Error('requestId is already active');
   const { client } = await requireClient();
-  await codexTurnManager.run(client, request, emit, signal);
+  await codexTurnManager.run(client, request, emit, signal, onImage);
 }

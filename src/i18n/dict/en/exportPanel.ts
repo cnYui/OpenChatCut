@@ -2,6 +2,11 @@
 export default {
   '导出设置': 'Export Settings',
   '发布工作台': 'Delivery Studio',
+  '麦田': 'Maitian',
+  '打开麦田发布草稿': 'Open the Maitian publishing draft',
+  '导出 MP4，并在麦田建立四个平台的发布草稿': 'Export an MP4 and create drafts for four platforms in Maitian',
+  '一键送入麦田发布': 'Send to Maitian',
+  '抖音 / 小红书 / B站 / 视频号': 'Douyin / Xiaohongshu / Bilibili / WeChat Channels',
   '关闭': 'Close',
   // Tag
   '视频': 'Video',

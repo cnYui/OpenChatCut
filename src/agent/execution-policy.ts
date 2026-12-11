@@ -41,10 +41,12 @@ const READ_TOOLS = new Set([
   'read_agent_artifact', 'ToolSearch', 'track_progress', 'track_export', 'track_social_publish',
   'inspect_color', 'analyze_music', 'inspect_music', 'music_edit_plan', 'music_image_plan', 'probe_media',
   'analyze_scene_quality', 'report_user_friction', 'get_editor_url',
+  'list_production_tasks',
 ]);
 const PERSISTENT_LOCAL_TOOLS = new Set([
   'download_media', 'push_asset', 'import_url_asset', 'import_media',
   'import_asset', 'import_assets', 'import_folder',
+  'import_google_drive_media',
   'finalize_uploaded_asset', 'install_skill', 'run_skill_script',
   'manage_skill', 'manage_template', 'manage_versions', 'manage_project',
   'create_project', 'duplicate_project', 'delete_project', 'restore_project',
@@ -60,6 +62,7 @@ const IRREVERSIBLE_EXTERNAL_TOOLS = new Set([
   'submit_render_job', 'submit_export', 'export_timeline', 'export_motion_graphic_prores',
   // public social post: never replayed automatically (the server also dedups by request id)
   'publish_to_social',
+  'create_production_task', 'update_production_task',
   'convert_motion_graphic_to_video',
   'transcribe_track',
   'submit_image', 'submit_video', 'submit_music', 'submit_sound', 'submit_voice',

@@ -50,7 +50,7 @@ export function Timeline(props: TimelineProps) {
     frameFromClientX, trackFromClientY, copyCaptionSelections, pasteCaptionClipboard,
     pointer, drag, marquee, pickDrag, startPick, onPointerMove, onPointerUp, onPointerCancel,
     activeSelectionMovePreview, libDropTarget, setLibDropTarget,
-    applyLibraryToClip, applyLibraryToTrack, seekTo,
+    applyLibraryToClip, applyLibraryToTrack, dropCachedDriveMedia, seekTo,
     clearHoverPreview, updateHoverPreview, startSeekGesture, updateSeekGesture, finishSeekGesture,
     markers, zoneIn, zoneOut, editing, editMarker, setEditMarker, pinnedItemIds,
   } = useTimelineController(props);
@@ -225,6 +225,7 @@ The playhead line/triangle is pointerEvents:none, click it to click the ruler - 
                   overwriteOnDrop={placeMode === 'overwrite'}
                   onDropExternalFiles={onDropExternalFiles}
                   frameFromClientX={frameFromClientX} onContextMenu={(menu) => { setTrackMenu(null); setTransitionMenu(null); setCtxMenu(menu); }}
+                  onDropCachedDriveMedia={dropCachedDriveMedia}
                   onTransitionContextMenu={(menu) => {
                     setCtxMenu(null);
                     setCaptionMenu(null);

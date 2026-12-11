@@ -150,6 +150,11 @@ export const KEY_NAMES = [
   "R2_ENABLED",
   "R2_PRESIGN",
   "MEDIA_DIR",
+  "MAITIAN_PORT",
+  "MAITIAN_OPENCHATCUT_TOKEN",
+  "GOOGLE_DRIVE_CLIENT_ID",
+  "GOOGLE_DRIVE_CLIENT_SECRET",
+  "GOOGLE_DRIVE_MEDIA_FOLDER",
   // ── model ids (non-secret config; raw values echoed via keyStatus().models) ──
   "LLM_PROVIDER",
   "LLM_MODEL",
@@ -284,6 +289,9 @@ export const NON_SECRET_NAMES: ReadonlySet<string> = new Set([
   "R2_ENABLED", // Cloud synchronization switch ('' default = enabled, '0' = disabled) - configuration is not credentials
   "R2_PRESIGN", // Browser pre-signed direct transmission ('' default = enabled, '0' = server-side write-through only)
   "MEDIA_DIR", // Asset saving directory (local path, '' = default public/media/uploads) - configuration is not credentials
+  "MAITIAN_PORT",
+  "GOOGLE_DRIVE_CLIENT_ID",
+  "GOOGLE_DRIVE_MEDIA_FOLDER",
   "OPENCHATCUT_SKILLS_DIR", // User skill files directory ('' = ~/.openchatcut/skills) - configuration is not credentials
   ...LLM_PROVIDER_PRESETS.flatMap((preset) => {
     const names = llmProviderConfigNames(preset.id);

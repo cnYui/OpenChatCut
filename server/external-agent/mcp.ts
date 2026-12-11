@@ -31,6 +31,7 @@ import {
   type McpBindingSession,
 } from './mcp-binding.ts';
 import { MCP_CONTROL_TOOL_NAMES } from './mcp-controls.ts';
+import { PRODUCTION_TASK_NAMES } from '../../shared/production-task-tools.ts';
 import type { OfflineEditorBinding } from './offline-runtime.ts';
 import { createExternalProject, listExternalProjects } from './projects.ts';
 import { mcpServerInstructions } from './mcp-instructions.ts';
@@ -154,6 +155,10 @@ async function callTool(
   // other MCP client keeps full control of its own argument.
   if (name === 'begin_edit_session' && session.builtinApprovalMode) {
     args.approvalMode = session.builtinApprovalMode;
+  }
+  if (PRODUCTION_TASK_NAMES.has(name)) {
+    const { runProductionTaskTool } = await import('../production-task-tools.ts');
+    return runProductionTaskTool(name, args, boundProjectId(session) ?? undefined, signal);
   }
   // Control calls remain available even when the editor binding is stale.
   // target_project validates the project and explicitly recovers that binding.

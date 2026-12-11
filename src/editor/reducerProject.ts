@@ -175,6 +175,7 @@ export function projectReduce(p: ProjectDoc, a: AnyAction): ProjectDoc {
           sourceModifiedAt: a.sourceModifiedAt,
           sourceFilename: 'sourceFilename' in a ? a.sourceFilename : asset.sourceFilename,
           originalFilePath: 'originalFilePath' in a ? a.originalFilePath : asset.originalFilePath,
+          googleDrive: a.src === asset.src ? asset.googleDrive : undefined,
           // Exact clocks belong to the old source bytes and must be re-probed.
           sourceTimecode: undefined,
           captureClock: undefined,

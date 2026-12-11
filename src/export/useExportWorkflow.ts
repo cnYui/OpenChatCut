@@ -10,6 +10,7 @@ import {
 import { createExportVerifier } from './exportQaOperation';
 import { createExportRunner } from './exportRunOperation';
 import {
+  checkMaitianDestination,
   ensureExportDestinationWritable,
   exportDestinationErrorMessage,
   exportDestinationTargetPath,
@@ -159,6 +160,8 @@ export function useExportWorkflow(options: UseExportWorkflowOptions, exportJobs:
   const initialJobs = exportJobs.getSnapshot().jobs;
   const [viewedJobId, setViewedJobId] = useState<string | null>(() => initialExportDialogJobId(initialJobs));
   const [setupError, setSetupError] = useState<string | null>(null);
+  const starting = useRef(false);
+  const transfer = useRef<{ jobId: string; uploadId: string; origin: string } | null>(null);
   const browserAbortRef = useRef<AbortController | null>(null);
   const [autoQaEnabled, setAutoQaEnabled] = useState(() => loadExportAutoQaPreference().enabled);
   const destinationState = useExportDestination(suggestedExportFilename(options));
@@ -166,9 +169,8 @@ export function useExportWorkflow(options: UseExportWorkflowOptions, exportJobs:
   const viewedJob = viewedJobId ? jobSnapshot.jobs.find((job) => job.id === viewedJobId) : undefined;
   const state = viewedJob ?? EMPTY_WORKFLOW;
 
-  const run = async () => {
-    if (state.busy) return;
-    if (state.progress?.phase === 'completed') {
+  const start = async (sendToMaitian: boolean) => {
+    if (state.progress?.phase === 'completed' && !sendToMaitian) {
       options.onClose();
       return;
     }
@@ -185,16 +187,22 @@ export function useExportWorkflow(options: UseExportWorkflowOptions, exportJobs:
         return;
       }
     }
-    const filename = suggestedExportFilename(options) ?? `${options.base}-${options.tab}`;
+    const sourceOptions = sendToMaitian ? { ...options, codec: 'h264' as const } : options;
+    const filename = suggestedExportFilename(sourceOptions) ?? `${options.base}-${options.tab}`;
+    const uploadId = sendToMaitian && transfer.current?.jobId === viewedJobId
+      && (state.progress?.phase === 'failed' || state.progress?.phase === 'cancelled') ? transfer.current?.uploadId : undefined;
+    const capturedDestination: ExportDestination = sendToMaitian
+      ? { type: 'maitian', label: t('麦田'), uploadId: uploadId ?? crypto.randomUUID() }
+      : destinationState.destination;
     let targetPath: string;
     try {
-      targetPath = exportDestinationTargetPath(destinationState.destination, filename);
+      targetPath = exportDestinationTargetPath(capturedDestination, filename);
     } catch (error) {
       setSetupError(exportDestinationErrorMessage(error, t));
       return;
     }
     setSetupError(null);
-    let capturedOptions = snapshotWorkflowOptions(options);
+    let capturedOptions = snapshotWorkflowOptions(sourceOptions);
     const mediaPlanSnapshot = capturedOptions.project
       ? {
           ...capturedOptions.project,
@@ -203,13 +211,14 @@ export function useExportWorkflow(options: UseExportWorkflowOptions, exportJobs:
       : capturedOptions.state;
     // The shared materialization preflight returns only a fully renderable
     // selected-timeline closure; any failed reachable blob rejects before a job.
+    let maitianOrigin: string | undefined;
     try {
+      if (sendToMaitian) maitianOrigin = await checkMaitianDestination();
       capturedOptions = await materializeBlobMedia(capturedOptions, { mediaPlanSnapshot });
     } catch (error) {
       setSetupError(exportDestinationErrorMessage(error, t));
       return;
     }
-    const capturedDestination = destinationState.destination;
     const jobId = exportJobs.start({
       label: filename,
       targetPath,
@@ -227,7 +236,7 @@ export function useExportWorkflow(options: UseExportWorkflowOptions, exportJobs:
           busy: null,
           operations,
           options: capturedOptions,
-          prepareDestination: () => ensureExportDestinationWritable(capturedDestination),
+          prepareDestination: () => capturedDestination.type === 'maitian' ? Promise.resolve() : ensureExportDestinationWritable(capturedDestination),
           progress: null,
           signal,
           targetPath,
@@ -237,7 +246,14 @@ export function useExportWorkflow(options: UseExportWorkflowOptions, exportJobs:
         await execute();
       },
     });
+    if (capturedDestination.type === 'maitian' && maitianOrigin) transfer.current = { jobId, uploadId: capturedDestination.uploadId, origin: maitianOrigin };
     setViewedJobId(jobId);
+  };
+  const run = async (sendToMaitian = false) => {
+    if (starting.current || state.busy || sendToMaitian && options.tab !== 'video') return;
+    starting.current = true;
+    try { await start(sendToMaitian); }
+    finally { starting.current = false; }
   };
   const chooseDestination = async () => {
     setSetupError(null);
@@ -280,6 +296,8 @@ export function useExportWorkflow(options: UseExportWorkflowOptions, exportJobs:
     error: state.error ?? setupError,
     failure: state.failure,
     jobs: jobSnapshot.jobs,
+    maitianDraft: state.progress?.phase === 'completed' && transfer.current?.jobId === viewedJobId
+      ? `${transfer.current.origin}/p#/ep/occ-${transfer.current.uploadId}` : null,
     progress: state.progress,
     qa: state.qa,
     renderEngine: state.renderEngine,

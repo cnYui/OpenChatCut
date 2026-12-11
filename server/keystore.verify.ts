@@ -83,6 +83,7 @@ const overrideWithPunctuation = JSON.stringify([{
 }]);
 const out5 = mergeEnvText('', new Map([[MODEL_CAPABILITY_OVERRIDES_KEY, overrideWithPunctuation]]));
 const desktopValue = parseEnvText(out5)[MODEL_CAPABILITY_OVERRIDES_KEY];
+assert.deepEqual(parseEnvText('GOOGLE_DRIVE_CLIENT_ID=\r\n\r\n', true), { GOOGLE_DRIVE_CLIENT_ID: '' });
 const startupDir = await mkdtemp(join(tmpdir(), 'openchatcut-env-roundtrip-'));
 const previousOverride = process.env[MODEL_CAPABILITY_OVERRIDES_KEY];
 delete process.env[MODEL_CAPABILITY_OVERRIDES_KEY];
@@ -189,6 +190,8 @@ const MODEL_ROUTING_NAMES = [
   'R2_ENABLED', // Cloud synchronization switch (''=enable/'0'=disable)
   'R2_PRESIGN', // Browser pre-signed direct transmission (''=enabled/'0'=server-side write-through only)
   'MEDIA_DIR',  // Asset saving directory (''=default public/media/uploads),
+  'GOOGLE_DRIVE_CLIENT_ID', 'GOOGLE_DRIVE_MEDIA_FOLDER',
+  'MAITIAN_PORT',
   'AGENT_IMPORT_ROOTS', // Agent local-path import whitelist (comma-separated absolute dirs)
   'OPENCHATCUT_SKILLS_DIR', // User skill files directory (''=~/.openchatcut/skills)
   'PROXY_URL', // Outbound network proxy (''=use HTTPS_PROXY/HTTP_PROXY env)

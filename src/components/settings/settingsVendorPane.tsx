@@ -8,6 +8,8 @@ import { CodexAccountCard } from './CodexAccountCard';
 import type { CodexAgentModel } from '../../../shared/codex-agent';
 import { copilotReasoningOptions } from './copilotReasoning';
 import { ClaudeCodeVendorPane } from './ClaudeCodeVendorPane';
+import { AntigravityVendorPane } from './AntigravityVendorPane';
+import { DriveMediaSettingsPane } from './DriveMediaSettingsPane';
 import { FalModelNote } from './FalModelNote';
 import { shouldRenderModelPicker } from './codexReasoning';
 import { llmProviderConfigNames, normalizeLlmProvider } from '../../../shared/llm-providers';
@@ -53,10 +55,14 @@ function apiModelId(page: SettingsVendorPage, ctx: FieldCtx): string {
 
 // ──Provider configuration page ────────────────────────────────────────────────────────
 
-export function VendorPane({ page, hint, ctx }: {
-  page: SettingsVendorPage; hint: string; ctx: FieldCtx;
+export function VendorPane({ page, hint, ctx, projectId }: {
+  page: SettingsVendorPage; hint: string; ctx: FieldCtx; projectId?: string;
 }) {
   const t = useT();
+  if (page.key === 'llm/antigravity') return <AntigravityVendorPane projectId={projectId} />;
+  if (page.key === 'storage/google-drive') return <DriveMediaSettingsPane configuration={ctx.status}>
+    {page.fields.map(field => <FieldRow key={field.name} field={field} ctx={ctx} />)}
+  </DriveMediaSettingsPane>;
   if (page.connection === 'codex') return <CodexVendorPane page={page} hint={hint} ctx={ctx} />;
   if (page.connection === 'copilot') return (
     <CopilotVendorPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
