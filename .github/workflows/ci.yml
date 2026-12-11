@@ -53,6 +53,9 @@ jobs:
           fi
       - run: npm run lint
       - run: npm test
+        env:
+          # The bundled Linux ffprobe segfaults on the MPEG-TS camera fixture.
+          OPENCHATCUT_FFPROBE: /usr/bin/ffprobe
       - run: npm run verify:agent-skill
       - run: npm run build
 

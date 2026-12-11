@@ -1,4 +1,5 @@
 import { itSettingsStorage } from './settingsStorage';
+import { itSettingsWorkspace } from './settingsWorkspace';
 
 const overrides: Record<string, string> = {
   '选择 Fal.ai 作为默认厂商，然后选择模型。聊天中指定的模型优先于此默认值。': 'Seleziona Fal.ai come fornitore predefinito, quindi scegli un modello. Un modello richiesto esplicitamente in chat ha la precedenza su questa impostazione.',
@@ -321,45 +322,6 @@ const overrides: Record<string, string> = {
   '从清单选择字体': 'Scegli un font dall’elenco',
   '皮肤': 'Tema',
   '麦田白昼': 'Maitian (chiaro)',
-  '麦田': 'Maitian',
-  '无法检测 Antigravity CLI': 'Impossibile rilevare Antigravity CLI',
-  '无法连接 Antigravity CLI': 'Impossibile connettersi ad Antigravity CLI',
-  'Antigravity CLI 连接已中断': 'Antigravity CLI è disconnesso',
-  '授权请求已结束': 'La richiesta di autorizzazione è terminata',
-  '正在检测 Antigravity CLI…': 'Verifica di Antigravity CLI…',
-  'Antigravity CLI 已就绪': 'Antigravity CLI è pronto',
-  '登录或切换 Google 账号': 'Accedi o cambia account Google',
-  '安装官方 CLI': 'Installa la CLI ufficiale',
-  '当前工程的剪辑任务': 'Attività di montaggio per questo progetto',
-  '发送给 Antigravity': 'Invia ad Antigravity',
-  '允许一次': 'Consenti una volta',
-  '拒绝': 'Rifiuta',
-  '停止': 'Interrompi',
-  'Antigravity 正在处理…': 'Antigravity sta elaborando…',
-  '打开一个剪辑工程后，即可在这里交给 Antigravity 执行。': 'Apri un progetto di montaggio per assegnare qui le attività ad Antigravity.',
-  '填写公司 Google Cloud 的桌面应用 OAuth 客户端，启用 Drive API，保存后授权读取素材。':
-    'Inserisci il client OAuth desktop Google Cloud della tua azienda, abilita l’API Drive, poi salva e autorizza la lettura dei file multimediali.',
-  'Google 设置说明': 'Istruzioni di configurazione Google',
-  '切换账号': 'Cambia account',
-  '连接 Google Drive': 'Connetti Google Drive',
-  '授权上传素材': 'Autorizza il caricamento dei file',
-  '断开连接': 'Disconnetti',
-  '打开 Google 授权页': 'Apri l’autorizzazione Google',
-  '等待 Google 授权': 'In attesa dell’autorizzazione Google',
-  'Google Drive 已连接，可上传素材': 'Google Drive è connesso. Puoi caricare file.',
-  'Google Drive 已连接': 'Google Drive è connesso',
-  '已连接，请填写素材文件夹': 'Connesso. Indica una cartella dei file multimediali.',
-  '未连接 Google Drive': 'Google Drive non è connesso',
-  '本机麦田端口': 'Porta locale di Maitian',
-  '接入令牌': 'Token di integrazione',
-  '同一台电脑运行麦田。接入令牌与麦田的 web.openChatCutToken 一致。':
-    'Esegui Maitian sullo stesso computer. Usa il token impostato in web.openChatCutToken.',
-  '素材文件夹链接': 'Link alla cartella dei file multimediali',
-  '允许 AI 读取的本机素材目录（可选）': 'Cartelle multimediali locali accessibili all’IA (facoltativo)',
-  '多个绝对目录用逗号分隔': 'Separa con virgole i percorsi assoluti delle cartelle',
-  '已导入当前工程的素材也可按素材 ID 交给 AI 上传。': 'L’IA può caricare anche i file già importati nel progetto usando l’ID della risorsa.',
-  '桌面应用 OAuth 客户端 ID': 'ID client OAuth per app desktop',
-  '桌面应用 OAuth 客户端密钥': 'Segreto del client OAuth per app desktop',
 
   '本地模型按需安装，索引、转写和分析都在本机完成。': 'I modelli locali si installano su richiesta; indicizzazione, trascrizione e analisi restano su questo PC.',
   '转写语言': 'Lingua trascrizione',
@@ -521,6 +483,7 @@ const overrides: Record<string, string> = {
   '该模型将于 {date} 停用': 'Questo modello verrà disattivato il {date}',
   '建议改用 {model}': 'Usa {model} invece',
   ...itSettingsStorage,
+  ...itSettingsWorkspace,
 };
 
 export default overrides;
