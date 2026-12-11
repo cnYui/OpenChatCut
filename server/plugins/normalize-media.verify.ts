@@ -24,6 +24,12 @@ import {
 import { postNormalize, probeVideoFixture, waitFor } from './normalize-media-verify-helpers.ts';
 import { isIsolatedDevProfile, runtimeProfile } from '../runtime-profile.ts';
 
+const fixtureBinDirectory = process.env.NORMALIZE_MEDIA_TEST_BIN_DIR;
+if (fixtureBinDirectory) {
+  process.env.OPENCHATCUT_FFMPEG = fixtureBinDirectory;
+  process.env.OPENCHATCUT_FFPROBE = fixtureBinDirectory;
+}
+
 assert.equal(parseFrameRate('30/1'), 30);
 assert.ok(Math.abs((parseFrameRate('30000/1001') ?? 0) - 29.97002997) < 0.000001);
 assert.equal(parseFrameRate('0/0'), undefined);

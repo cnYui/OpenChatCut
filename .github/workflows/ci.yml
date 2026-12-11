@@ -54,9 +54,8 @@ jobs:
       - run: npm run lint
       - run: npm test
         env:
-          # Use the Ubuntu binaries for MPEG-TS probe and remux tests.
-          OPENCHATCUT_FFMPEG: /usr/bin/ffmpeg
-          OPENCHATCUT_FFPROBE: /usr/bin/ffprobe
+          # The bundled Linux tools crash on the MPEG-TS fixture.
+          NORMALIZE_MEDIA_TEST_BIN_DIR: /usr/bin
       - run: npm run verify:agent-skill
       - run: npm run build
 
