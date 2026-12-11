@@ -28,8 +28,8 @@ export const overlay: CSSProperties = {
 };
 export const panel: CSSProperties = {
   width: 'min(940px, 100%)', height: 'min(640px, 86vh)', display: 'flex', flexDirection: 'column',
-  background: theme.panel, color: theme.text, border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-panel)',
-  boxShadow: `0 24px 64px ${themeAlpha.shadow(0.5)}`, overflow: 'hidden',
+  background: 'var(--cc-glass-card, var(--cc-panel))', color: theme.text, border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-panel)',
+  boxShadow: `var(--cc-dialog-shadow, 0 24px 64px ${themeAlpha.shadow(0.5)})`, overflow: 'hidden',
 };
 export const head: CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'space-between',

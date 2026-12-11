@@ -7,14 +7,14 @@ export function SettingsVersionControl({
   onAction,
 }: {
   versionLabel: string;
-  actionLabel: string;
-  disabled: boolean;
-  onAction: () => void;
+  actionLabel?: string;
+  disabled?: boolean;
+  onAction?: () => void;
 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }}>
       <span style={{ color: theme.textDim, fontSize: 11.5 }}>{versionLabel}</span>
-      <button
+      {actionLabel && onAction && <button
         type="button"
         onClick={onAction}
         disabled={disabled}
@@ -38,7 +38,7 @@ export function SettingsVersionControl({
         }}
       >
         {actionLabel}
-      </button>
+      </button>}
     </div>
   );
 }

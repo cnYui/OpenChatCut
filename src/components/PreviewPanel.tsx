@@ -283,7 +283,7 @@ export const PreviewPanel = memo(function PreviewPanel({
     dropCaptionStyle(payload, clientX, clientY);
   }));
   return (
-    <section style={{ display: 'flex', flex: 1, flexDirection: 'column', background: theme.panel, minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
+    <section style={{ display: 'flex', flex: 1, flexDirection: 'column', background: 'var(--cc-preview-panel-surface, var(--cc-panel))', minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
       <div className="cc-preview-header" style={{ height: 30, padding: '0 12px', display: 'flex', alignItems: 'center', borderBottom: `0.5px solid ${theme.border}`, flexShrink: 0 }}>
         <span style={{ fontSize: 12, color: theme.text }}>{t('预览')}</span>
         {pickMode && (

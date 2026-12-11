@@ -12,6 +12,8 @@ interface MarkdownProps {
   style?: CSSProperties;
 }
 
+const CODEX_IMAGE_URL = /^\/media\/uploads\/codex-[a-f0-9-]{36}\.png$/i;
+
 export function Markdown({ text, style }: MarkdownProps) {
   if (!text) return null;
   return (
@@ -20,7 +22,11 @@ export function Markdown({ text, style }: MarkdownProps) {
         remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noreferrer">{children}</a>
+            <a href={href} target="_blank" rel="noreferrer">
+              {href && CODEX_IMAGE_URL.test(href) && typeof children === 'string'
+                ? <img className="cc-md-image-preview" src={href} alt={children} loading="lazy" />
+                : children}
+            </a>
           ),
           table: ({ children }) => (
             <div className="cc-md-table-scroll" tabIndex={0}>

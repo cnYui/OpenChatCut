@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { CapabilityKey } from '../../agent/capabilities';
 import { currentCaps } from '../../agent/capabilities';
+import { hasActiveCodexImageGeneration, subscribeAgentModels } from '../../agent/model-selection';
 import { getLocale } from '../../i18n/locale';
 import { LOCAL_ASR_SETTINGS_ROUTE } from '../settings/settingsMediaProviders';
 import {
@@ -51,6 +52,7 @@ export function CapabilityBannerView({ t, missing, needsLocalModel, onOpenSettin
 
 export function CapabilityBanner({ controller }: { controller: ChatPanelController }) {
   const { props, t } = controller;
+  const codexImage = useSyncExternalStore(subscribeAgentModels, hasActiveCodexImageGeneration, hasActiveCodexImageGeneration);
   // Undefined until the catalog lands: do not accuse the free path before reading it.
   const [localAsr, setLocalAsr] = useState<TranscriptionAvailability | undefined>(undefined);
   useEffect(() => {
@@ -74,7 +76,7 @@ export function CapabilityBanner({ controller }: { controller: ChatPanelControll
     : localAsr ?? 'ready';
   return <CapabilityBannerView
     t={t}
-    missing={missingCreativeCaps(caps, transcription)}
+    missing={missingCreativeCaps({ ...caps, image: caps.image || codexImage }, transcription)}
     needsLocalModel={transcription === 'missing'}
     onOpenSettings={props.onOpenSettings}
   />;

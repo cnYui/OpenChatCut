@@ -50,7 +50,7 @@ export interface SkinDef {
   tokens: SkinTokens;
 }
 
-// Graphite = default skin (consistent with the look and feel before the skin-changing system was implemented).
+// Graphite is the original dark skin and provides the shared track color defaults.
 const GRAPHITE: SkinTokens = {
   bg: '#101010', inset: '#141414', panel: '#181818', panelAlt: '#212121', hover: '#2c2c2c',
   border: '#363636', borderLight: '#4a4a4a',
@@ -136,10 +136,23 @@ export const SKINS: readonly SkinDef[] = [
       tlTrack: '#d8dde8', tlSidePanel: '#e3e7ef',
     },
   },
+  {
+    id: 'maitian', nameZh: '麦田白昼',
+    tokens: {
+      ...GRAPHITE,
+      bg: '#f5f5f7', inset: '#eef1f6', panel: '#ffffff', panelAlt: '#f8faff', hover: '#e9f1fb',
+      border: '#d6dce6', borderLight: '#bdc7d6',
+      text: '#272b33', textMuted: '#505968', textDim: '#626874', textStrong: '#1d1d1f',
+      accent: '#0067ce', accentDeep: '#0055ae', accentRgb: '0,103,206', onAccent: '#ffffff',
+      inkRgb: '30,40,55', shadowRgb: '35,47,67', colorScheme: 'light',
+      gold: '#955900', select: '#0067ce', success: '#1c763e', danger: '#b92337',
+      tlTrack: '#eaf0f8', tlSidePanel: '#f1f4f8',
+    },
+  },
 ];
 
 const STORAGE_KEY = 'cc.skin';
-export const DEFAULT_SKIN = 'graphite';
+export const DEFAULT_SKIN = 'maitian';
 
 const kebab = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -170,8 +183,7 @@ export function getSkin(): string {
 
 export function applySkin(id: string): void {
   const skin = SKINS.some((s) => s.id === id) ? id : DEFAULT_SKIN;
-  if (skin === DEFAULT_SKIN) delete document.documentElement.dataset.ccSkin;
-  else document.documentElement.dataset.ccSkin = skin;
+  document.documentElement.dataset.ccSkin = skin;
   try { localStorage.setItem(STORAGE_KEY, skin); } catch { /* neglect*/ }
 }
 
@@ -183,5 +195,5 @@ export function initSkins(): void {
     style.textContent = buildSkinsCss();
     document.head.appendChild(style);
   }
-  applySkin(getSkin());
+  document.documentElement.dataset.ccSkin = getSkin();
 }

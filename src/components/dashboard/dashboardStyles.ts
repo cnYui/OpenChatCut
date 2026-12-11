@@ -3,9 +3,9 @@ import { theme } from '../../theme';
 
 export const newCard: CSSProperties = {
   width: '100%', aspectRatio: '16 / 9', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
-  border: `0.5px dashed ${theme.border}`, borderRadius: 'var(--cc-radius-panel)', background: 'transparent', cursor: 'pointer',
+  border: `0.5px dashed ${theme.border}`, borderRadius: 'var(--cc-radius-panel)', background: 'var(--cc-glass-card, transparent)', cursor: 'pointer',
 };
-export const card: CSSProperties = { border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-panel)', background: theme.panel, overflow: 'hidden' };
+export const card: CSSProperties = { border: `0.5px solid ${theme.border}`, borderRadius: 'var(--cc-radius-panel)', background: 'var(--cc-glass-card, var(--cc-panel))', overflow: 'hidden' };
 export const thumb: CSSProperties = {
   width: '100%', aspectRatio: '16 / 9', background: theme.bg, border: 'none', borderBottom: `0.5px solid ${theme.border}`,
   position: 'relative', overflow: 'hidden', display: 'grid', placeItems: 'center', cursor: 'pointer',

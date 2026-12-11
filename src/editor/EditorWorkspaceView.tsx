@@ -74,7 +74,6 @@ export function EditorWorkspaceView(props: EditorWorkspaceViewProps) {
         gridTemplateRows: props.gridTemplateRows,
         height: '100vh',
         overflow: 'hidden',
-        background: theme.bg,
         color: theme.text,
         fontFamily: 'Geist, system-ui, -apple-system, sans-serif',
       }}
